@@ -60,20 +60,20 @@ Use it when:
 Look elsewhere when:
 
 - A company card feed already pulls your receipts: a corporate expense tool covers that.
-- You would rather forward or upload each receipt by hand: [assaf/expense](https://github.com/assaf/expense) and [danschultzer/receipt-scanner](https://github.com/danschultzer/receipt-scanner) fit that instead.
+- You would rather forward or upload each receipt by hand: [danschultzer/receipt-scanner](https://github.com/danschultzer/receipt-scanner) fits that instead.
 
 Install it by asking your agent to add the skill from oficiallyAkshay/boomerang; the exact command for each host is in [`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md).
 
 ## How it compares
 
-| | [oficiallyAkshay/boomerang](https://github.com/oficiallyAkshay/boomerang) | [assaf/expense](https://github.com/assaf/expense) | [danschultzer/receipt-scanner](https://github.com/danschultzer/receipt-scanner) |
-| --- | --- | --- | --- |
-| Needs a company account | ❌ | ❌ | ❌ |
-| Finds receipts for you | Searches your mailbox | Forwarded by hand | Provided by hand |
-| Knows who paid | ✅ | ❌ | ❌ |
-| Money math in code | ✅ | ✅ | ✅ |
-| Real vendor receipts in the output | ✅ | ✅ | ❌ |
-| Editable policy file | ✅ | ❌ | ❌ |
+| | [oficiallyAkshay/boomerang](https://github.com/oficiallyAkshay/boomerang) | [danschultzer/receipt-scanner](https://github.com/danschultzer/receipt-scanner) |
+| --- | --- | --- |
+| Needs a company account | ❌ | ❌ |
+| Finds receipts for you | Searches your mailbox | Provided by hand |
+| Knows who paid | ✅ | ❌ |
+| Money math in code | ✅ | ✅ |
+| Real vendor receipts in the output | ✅ | ❌ |
+| Editable policy file | ✅ | ❌ |
 
 ## Security and limits
 
