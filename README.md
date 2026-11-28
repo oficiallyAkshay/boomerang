@@ -77,7 +77,7 @@ Install it by asking your agent to add the skill from oficiallyAkshay/boomerang;
 
 ## Security and limits
 
-No credential is required for the core flow; the optional Gmail fallback needs a client secret stored at mode 600 inside a mode 700 directory in your home config folder. The render runs on your own machine, and the prose and privacy gate that checks every commit is a deterministic script, never a model call.
+No credential is required for the core flow; the optional Gmail fallback needs an OAuth client secret you supply, and stores its token at mode 600 inside a mode 700 directory in your home config folder. The render runs on your own machine, and the prose and privacy gate that scans every tracked file is a deterministic script, never a model call.
 
 - ❌ writes to or deletes anything in your mailbox
 - ❌ sends a receipt or the packet anywhere but where you send it yourself

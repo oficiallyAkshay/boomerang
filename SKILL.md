@@ -154,8 +154,8 @@ uv run python scripts/clean.py --dir receipts --out clean \
   --vendors vendors --images .image-cache --fetch-images
 ```
 
-`--dir` cleans four at a time, carries the `.txt`, `.pdf`, `.png` and `.jpg`
-receipts across untouched, and prints its warnings in filename order; the
+`--dir` cleans one receipt at a time, carries the `.txt`, `.pdf`, `.png` and
+`.jpg` receipts across untouched, and prints its warnings in filename order; the
 one-receipt form still works. `--fetch-images` is the only step that opens a
 socket, and it downloads from the cleaned fragment, so a removed pixel is never
 asked for. `.image-cache` is gitignored: a working directory, not the packet.
@@ -202,7 +202,9 @@ page, and a long receipt continues onto the next page rather than shrinking
 below readable size. Read the render's count and its `receipt N spans` lines,
 then pass that count back as `--expect`, which exits 2 when it differs. Explain
 every line `build.py` names on stderr as claiming what its receipt does not
-print: a hand-typed value, a netted refund and a receipt to come all differ.
+print: a hand-typed value and a netted refund both differ. A receipt with no
+file raises no warning: it renders "Receipt file not found" in the packet, so
+check for those yourself.
 
 If any receipt is a PDF attachment, splice its pages in behind it afterwards.
 The splice reads `packet.pdf.pages.json`, which the render writes beside the
@@ -277,7 +279,7 @@ kept: the guard that stops a strip pattern carrying a figure away cannot tell a
 real amount from an advertised one, so some marketing text survives. Say so.
 
 Plaintext confirmations, which is how most hotel emails arrive, render as a
-monospace block with From, Date and Subject headers above the body.
+monospace block of the body text alone, with no From, Date or Subject header.
 
 ### PDF attachments
 

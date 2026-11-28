@@ -20,13 +20,15 @@ toggle. Omit a key to keep the shipped default, which is listed first below.
 | `alcohol` | `flag`, `out`, `in` | Meals, the alcohol and groceries clause |
 | `upgrades` | `out`, `in` | Flight: upgrades, cabin changes, Economy Plus, priority boarding |
 | `seat_fees` | `in`, `out` | Flight: seat if no free option |
-| `duplicate_meal_minutes` | an integer, default `60` | Meals: the duplicate window |
+| `duplicate_meal_minutes` | an integer of `60` or more, default `60` | Meals: the duplicate window |
 | `home_currency` | an ISO 4217 code, default `USD` | Currency |
 
 `in` claims the line, `out` drops it, and `flag` claims nothing but names the
 line so the user sees it. `duplicate_meal_minutes` is the window inside which
 a second meal counts as a duplicate, so `90` keeps the first of two meals
-bought within an hour and a half. `home_currency` is the currency the posted
+bought within an hour and a half. `build.py` fixes its own check at 60
+minutes and refuses two timed meal lines inside that, so a window under `60`
+is not honoured. `home_currency` is the currency the posted
 card amount is claimed in.
 
 ## The block
