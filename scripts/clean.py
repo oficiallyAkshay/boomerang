@@ -1333,12 +1333,14 @@ def clean_html(raw: str, rules: dict | None = None, image_cache: Path | None = N
     body = IMG_RE.sub(lambda m: "" if _is_tracking_pixel(m.group(0)) else m.group(0), body)
 
     body, stripped = _apply_strip_patterns(body, rules)
-    # Last of the removals, so no text a removal joins can form a tag after it.
-    body = _strip_elements(body)
     for line in warnings + stripped:
         print(line, file=sys.stderr)
 
     body = _unwrap_links(body, [*GENERIC_UNWRAP, *(rules.get("unwrap_links_matching") or [])])
+    # Last of the removals that take whole tags out, so no text a removal joins
+    # can form a tag after it. The two defusing steps below only take attributes
+    # out of a tag, which joins nothing.
+    body = _strip_elements(body)
     body = _defuse_anchors(body)
     body = _defuse_tags(body)
 
