@@ -409,6 +409,41 @@ def test_the_render_never_reaches_out_over_http(counting_server, tmp_path: Path)
     assert "A receipt body" in (PdfReader(str(pdf)).pages[1].extract_text() or "")
 
 
+def test_the_render_opens_no_local_file_but_the_packet(tmp_path: Path) -> None:
+    """A receipt that points at other files on disk gets nothing from them.
+
+    An image receipt, inlined the way the packet builder inlines it, still
+    prints: the packet's own file and data addresses are all a render needs.
+    """
+    picture = build._receipt_body(_png_file(tmp_path / "receipt.png", 400, 300))
+    other = _png_file(tmp_path / "other.png", 123, 45)
+    packet = tmp_path / "packet.html"
+    packet.write_text(
+        "<html><head><title>Local</title></head><body>"
+        '<div class="summary">Summary</div>'
+        '<section class="rsec"><div class="rhead">A receipt</div>'
+        f'<div class="rc"><p>A receipt body</p>{picture}'
+        f'<img src="{other.as_uri()}"><img src="other.png"></div></section>'
+        "</body></html>",
+        encoding="utf-8",
+    )
+    pdf = tmp_path / "packet.pdf"
+    assert render_pdf.render(packet, pdf)[0] == 2
+    receipt = PdfReader(str(pdf)).pages[1]
+    assert "A receipt body" in (receipt.extract_text() or "")
+    sizes = {
+        (image.get_object()["/Width"], image.get_object()["/Height"])
+        for image in receipt["/Resources"]["/XObject"].values()
+    }
+    assert (400, 300) in sizes
+    assert (123, 45) not in sizes
+
+
+def _png_file(target: Path, width: int, height: int) -> Path:
+    target.write_bytes(png_bytes(width, height, (28, 92, 148)))
+    return target
+
+
 # ------------------------------------------------------------ nothing cropped
 
 
@@ -443,13 +478,15 @@ def test_a_table_wider_than_the_page_keeps_its_rightmost_cell(tmp_path: Path) ->
 def tall_image_packet(target: Path) -> Path:
     """A 1700 by 6800 receipt image, the shape a phone screenshot of a folio takes."""
     (target.parent / "tall.png").write_bytes(png_bytes(1700, 6800, (28, 92, 148)))
+    # Inlined the way the packet builder inlines it: a render opens no file but the packet.
+    picture = build._receipt_body(target.parent / "tall.png")
     target.write_text(
         "<html><head><title>Tall</title>"
         "<style>body{margin:0}.rc{overflow:auto;padding:16px}.rc img{max-width:100%}"
         ".rhead{font-size:15px;padding:12px 16px}</style></head><body>"
         '<div class="summary">Summary</div>'
         '<section class="rsec"><div class="rhead">A tall image receipt</div>'
-        '<div class="rc"><img src="tall.png"></div></section>'
+        f'<div class="rc">{picture}</div></section>'
         "</body></html>",
         encoding="utf-8",
     )
@@ -463,7 +500,7 @@ def measure(packet: Path) -> list[dict]:
         try:
             context = browser.new_context(viewport=render_pdf.VIEWPORT, java_script_enabled=False)
             page = context.new_page()
-            page.route("**/*", render_pdf.block_remote_requests)
+            page.route("**/*", render_pdf.packet_requests_only(packet))
             page.goto(packet.resolve().as_uri(), wait_until="load")
             page.emulate_media(media="print")
             return page.evaluate(render_pdf.FIT_JS)
@@ -582,7 +619,7 @@ def test_a_narrow_receipt_is_grown_to_fill_the_printable_width(tmp_path: Path) -
         try:
             context = browser.new_context(viewport=render_pdf.VIEWPORT, java_script_enabled=False)
             page = context.new_page()
-            page.route("**/*", render_pdf.block_remote_requests)
+            page.route("**/*", render_pdf.packet_requests_only(packet))
             page.goto(packet.resolve().as_uri(), wait_until="load")
             page.emulate_media(media="print")
             sections = page.evaluate(render_pdf.FIT_JS)

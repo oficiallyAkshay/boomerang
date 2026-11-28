@@ -97,7 +97,8 @@ CLI: gmail_cli.py auth --client-secret PATH | search QUERY | get RID --out DIR ;
 CLI: render_pdf.py packet.html packet.pdf [--expect N]      # prints the page count; exits 2 when --expect differs
   # names the browser it rendered with on stderr, and any receipt that runs to more than one page
   # as "receipt 3 spans 2 pages at scale 0.80"; render() returns (pages, channel, page_map)
-  # aborts every http and https request the page makes, so nothing is fetched while rendering
+  # lets the page load only the packet file and data: URLs, so nothing is fetched while rendering
+  # and no other local file is opened
   # writes the page map beside the PDF as <pdf>.pages.json:
   #   {"summary_pages": 1, "pages": [1, 3, 1, ...], "scales": [1.0, 0.92, ...]}, one entry per
   #   receipt in packet order, counted by printing each receipt on its own; --expect is checked

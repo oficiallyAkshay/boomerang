@@ -262,7 +262,7 @@ def test_the_documented_clis_run_the_same_pipeline(
     assert all(line.endswith(": data-rid attribute") for line in reported), gate
 
 
-def measure(url: str, selectors: dict[str, str]) -> dict[str, dict]:
+def measure(packet: Path, selectors: dict[str, str]) -> dict[str, dict]:
     """The bounding box of each named element, at the viewport the render uses.
 
     One browser for the whole set, in print media, because that is the media
@@ -274,9 +274,9 @@ def measure(url: str, selectors: dict[str, str]) -> dict[str, dict]:
         browser, _ = render_pdf.launch_browser(play)
         try:
             page = browser.new_page(viewport=render_pdf.VIEWPORT)
-            page.route("**/*", render_pdf.block_remote_requests)
+            page.route("**/*", render_pdf.packet_requests_only(packet))
             page.emulate_media(media="print")
-            page.goto(url, wait_until="load")
+            page.goto(packet.resolve().as_uri(), wait_until="load")
             for name, selector in selectors.items():
                 located = page.locator(selector)
                 assert located.count() == 1, f"{located.count()} elements match {selector}"
@@ -310,7 +310,7 @@ def test_the_examples_uber_totals_print_on_one_line():
         title: f'.rc.r{ordinal} [data-testid="{UBER_TOTAL_TESTID}"]'
         for title, ordinal in ordinals.items()
     }
-    found = measure(EXAMPLE_PACKET.resolve().as_uri(), selectors)
+    found = measure(EXAMPLE_PACKET, selectors)
 
     for title, amount in UBER_TOTALS.items():
         box = found[title]["box"]
