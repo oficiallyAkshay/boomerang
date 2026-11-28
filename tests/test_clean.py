@@ -5,7 +5,7 @@ vendor mail, and ``tests/test_vendors.py`` is what proves each folder's rules
 against them. This file tests the cleaner itself, and reaches for a sample only
 where a real page of vendor markup is the point. Nothing here touches the
 network: the tests that exercise downloading replace ``clean.urlopen`` and
-``clean.socket.gethostbyname``, and two tests assert that the offline paths
+``clean.socket.getaddrinfo``, and two tests assert that the offline paths
 would explode if they tried to open a socket.
 
 The block headed "nothing active survives" is the probe set. Each test there
@@ -142,6 +142,21 @@ def test_empty_input_is_empty_output() -> None:
 def test_meta_and_link_outside_head_are_removed() -> None:
     raw = "<body><meta name='x' content='y'><link rel='next' href='z'><p>Keep</p></body>"
     assert clean.clean_html(raw) == "<p>Keep</p>"
+
+
+@pytest.mark.parametrize(
+    "removed",
+    ["<meta>", "<meta><meta>", "<link rel='x'>", '<img width="1" src="https://t.example/o.gif">'],
+)
+def test_a_removed_tag_cannot_join_its_neighbours_into_a_redirect(removed: str) -> None:
+    """Taking out one tag must not close the gap into a live page redirect."""
+    raw = (
+        f'<body><me{removed}ta http-equiv="refresh" content="0;url=file:///etc/passwd">'
+        "<p>Keep</p></body>"
+    )
+    out = clean.clean_html(raw)
+    assert "<meta" not in out.lower()
+    assert "<p>Keep</p>" in out
 
 
 def test_html_comments_are_removed() -> None:
@@ -1092,10 +1107,23 @@ class _FakeResponse:
         return self._blob if amount is None else self._blob[:amount]
 
 
+def resolves_to(*addresses: str):
+    """A stand in for ``socket.getaddrinfo`` that answers with these addresses."""
+
+    def fake(host: str, *args: object, **kwargs: object) -> list[tuple]:
+        socket = clean.socket
+        return [
+            (socket.AF_INET6 if ":" in address else socket.AF_INET, 1, 6, "", (address, 0))
+            for address in addresses
+        ]
+
+    return fake
+
+
 @pytest.fixture
 def public_dns(monkeypatch: pytest.MonkeyPatch) -> None:
     """Every host resolves to one routable address, so only the fetch is under test."""
-    monkeypatch.setattr(clean.socket, "gethostbyname", lambda host: "93.184.216.34")
+    monkeypatch.setattr(clean.socket, "getaddrinfo", resolves_to("93.184.216.34"))
 
 
 def test_fetch_images_downloads_into_the_cache(
@@ -1244,10 +1272,10 @@ def test_a_fetch_that_resolves_no_host_takes_nothing_out_of_the_record(
     ]
     (tmp_path / clean.FAILED_RECORD).write_text(json.dumps(kept), encoding="utf-8")
 
-    def no_dns(host: str) -> str:
+    def no_dns(host: str, *args: object) -> list[tuple]:
         raise OSError("name or service not known")
 
-    monkeypatch.setattr(clean.socket, "gethostbyname", no_dns)
+    monkeypatch.setattr(clean.socket, "getaddrinfo", no_dns)
     monkeypatch.setattr(clean, "urlopen", _explode)
     html = "".join(f'<img src="{url}">' for url in [*kept, "https://cdn.example.com/new.png"])
     assert clean.fetch_images(html, tmp_path) == 0
@@ -1338,9 +1366,38 @@ def test_clean_html_prints_the_alt_text_of_a_failed_image(tmp_path: Path, no_net
 def test_fetch_images_refuses_a_host_inside_the_network(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture, address: str
 ) -> None:
-    monkeypatch.setattr(clean.socket, "gethostbyname", lambda host: address)
+    monkeypatch.setattr(clean.socket, "getaddrinfo", resolves_to(address))
     monkeypatch.setattr(clean, "urlopen", _explode)
     assert clean.fetch_images('<img src="https://metadata.example/a.png">', tmp_path) == 0
+    assert "host refused" in capsys.readouterr().err
+    assert list(tmp_path.iterdir()) == []
+
+
+@pytest.mark.parametrize(
+    "addresses",
+    [("::1",), ("100.100.100.100",), ("93.184.216.34", "127.0.0.1"), ("93.184.216.34", "::1")],
+    ids=["ipv6-loopback", "tailnet", "public-and-loopback", "public-and-ipv6-loopback"],
+)
+def test_fetch_images_refuses_a_host_with_any_address_that_is_not_public(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture,
+    addresses: tuple[str, ...],
+) -> None:
+    """Every address counts, not the first one an IPv4 lookup hands back."""
+    first_ipv4 = next((address for address in addresses if ":" not in address), None)
+
+    def ipv4_lookup(host: str) -> str:
+        if first_ipv4 is None:
+            raise OSError("no IPv4 address")
+        return first_ipv4
+
+    # Both lookups answer as a real resolver would, so a check that reads only
+    # the IPv4 one sees the public address and is caught letting the host in.
+    monkeypatch.setattr(clean.socket, "gethostbyname", ipv4_lookup)
+    monkeypatch.setattr(clean.socket, "getaddrinfo", resolves_to(*addresses))
+    monkeypatch.setattr(clean, "urlopen", _explode)
+    assert clean.fetch_images('<img src="https://cdn.example/a.png">', tmp_path) == 0
     assert "host refused" in capsys.readouterr().err
     assert list(tmp_path.iterdir()) == []
 
@@ -1348,10 +1405,10 @@ def test_fetch_images_refuses_a_host_inside_the_network(
 def test_fetch_images_refuses_a_host_that_does_not_resolve(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    def no_such_host(host: str) -> str:
+    def no_such_host(host: str, *args: object) -> list[tuple]:
         raise OSError("name or service not known")
 
-    monkeypatch.setattr(clean.socket, "gethostbyname", no_such_host)
+    monkeypatch.setattr(clean.socket, "getaddrinfo", no_such_host)
     monkeypatch.setattr(clean, "urlopen", _explode)
     assert clean.fetch_images('<img src="https://nowhere.example/a.png">', tmp_path) == 0
 

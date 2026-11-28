@@ -36,16 +36,17 @@ know what was done to the page in front of them.
 2. Images. ``inline_images`` reads from a cache directory and never opens a
    socket. Only the CLI, and only with ``--fetch-images``, downloads anything,
    and it downloads from the cleaned fragment, so a tracking pixel the cleaner
-   has already removed is never requested. A fetch refuses a host that resolves
-   to a loopback, private or link-local address, follows no redirect, and stops
-   reading at five megabytes. The substring test for tracking pixels (open,
-   track, pixel, beacon) runs on http and https sources only, because a base64
-   data URI can contain those letters by chance and a logo is not a pixel. An
-   image held at zero or one by a width or height rule, ``max-`` forms
-   included, is a pixel too: that is how a hidden preheader spacer is sized,
-   and it carries no attribute and no hint in its URL to give it away. Every
-   source is read the way a browser reads one, double quoted, single quoted or
-   bare, so no quoting style leaves an image pointing at the network. A
+   has already removed is never requested. A fetch refuses a host with any
+   address that is not public (loopback, private, tailnet, link-local),
+   follows no redirect, and stops reading at five megabytes. The substring
+   test for tracking pixels (open, track, pixel, beacon) runs on http and
+   https sources only, because a base64 data URI can contain those letters by
+   chance and a logo is not a pixel. An image held at zero or one by a width
+   or height rule, ``max-`` forms included, is a pixel too: that is how a
+   hidden preheader spacer is sized, and it carries no attribute and no hint
+   in its URL to give it away. Every source is read the way a browser reads
+   one, double quoted, single quoted or bare, so no quoting style leaves an
+   image pointing at the network. A
    URL that answers with something other than a picture goes into the cache's
    failure record, and an image named there is replaced by its alt text rather
    than left to render as a broken image icon in a packet. An image the cache
@@ -521,10 +522,19 @@ def _strip_element(html: str, name: str) -> str:
 
 
 def _strip_elements(html: str) -> str:
-    """Remove every dangerous element, with its contents, then any stray tag."""
-    for name in PAIRED_ELEMENTS:
-        html = _strip_element(html, name)
-    return LONE_ELEMENT_RE.sub("", html)
+    """Remove every dangerous element, with its contents, then any stray tag.
+
+    Repeated until a pass changes nothing, because taking a tag out joins the
+    text on either side of it: ``<me<meta>ta http-equiv=refresh ...>`` is a
+    live redirect once the inner tag is gone.
+    """
+    while True:
+        before = html
+        for name in PAIRED_ELEMENTS:
+            html = _strip_element(html, name)
+        html = LONE_ELEMENT_RE.sub("", html)
+        if html == before:
+            return html
 
 
 def _defuse_tag(match: re.Match[str]) -> str:
@@ -822,20 +832,21 @@ urlopen = build_opener(_NoRedirect).open
 
 
 def _host_is_public(host: str) -> bool:
-    """True when the host resolves to an address outside this machine and its network."""
+    """True when every address the host resolves to is a public one.
+
+    Every address, IPv4 and IPv6, because the fetch may connect to any of
+    them. ``is_global`` is false for loopback, private, link-local, reserved,
+    unspecified and the shared range a tailnet uses; multicast is checked on
+    its own because part of it counts as global.
+    """
     if not host:
         return False
     try:
-        address = ipaddress.ip_address(socket.gethostbyname(host))
+        addresses = {ipaddress.ip_address(info[4][0]) for info in socket.getaddrinfo(host, None)}
     except (OSError, ValueError):
         return False
-    return not (
-        address.is_loopback
-        or address.is_private
-        or address.is_link_local
-        or address.is_reserved
-        or address.is_multicast
-        or address.is_unspecified
+    return bool(addresses) and all(
+        address.is_global and not address.is_multicast for address in addresses
     )
 
 
@@ -843,8 +854,8 @@ def fetch_images(html: str, cache_dir: Path) -> int:
     """Download every remote image not already cached. CLI only. Returns the count.
 
     Three limits, all of them about where the bytes come from rather than what
-    they contain. A host that resolves to a loopback, private or link-local
-    address is refused, so a receipt cannot aim the fetch at this machine or
+    they contain. A host with any address that is not public, IPv4 or IPv6,
+    is refused, so a receipt cannot aim the fetch at this machine or
     the network around it. Redirects are refused, so no URL can leave the host
     that was checked. Each read stops at ``MAX_IMAGE_BYTES``.
 
@@ -1319,10 +1330,11 @@ def clean_html(raw: str, rules: dict | None = None, image_cache: Path | None = N
         body = inside.group(1)
     body = DOCTYPE_RE.sub("", body)
     body = WRAPPER_RE.sub("", body)
-    body = _strip_elements(body)
     body = IMG_RE.sub(lambda m: "" if _is_tracking_pixel(m.group(0)) else m.group(0), body)
 
     body, stripped = _apply_strip_patterns(body, rules)
+    # Last of the removals, so no text a removal joins can form a tag after it.
+    body = _strip_elements(body)
     for line in warnings + stripped:
         print(line, file=sys.stderr)
 

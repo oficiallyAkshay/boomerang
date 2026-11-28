@@ -24,11 +24,11 @@ markup smuggled through a vendor receipt cannot rewrite an amount on the way to
 the PDF. The fit pass still runs, because ``page.evaluate`` is driven from
 outside the page and is not affected by the flag.
 
-Every http and https request the page makes is aborted before it leaves. A
-packet is built from files already on disk, so a receipt that still carries a
-remote image is either a tracking pixel reporting that the expense report was
-opened or a picture nobody vouched for. ``file:`` and ``data:`` continue, which
-is how the packet, its images and its fonts load.
+The page may load the packet file itself and ``data:`` URLs, which is how its
+images are inlined, and nothing else. A receipt that still carries a remote
+image is either a tracking pixel reporting that the expense report was opened
+or a picture nobody vouched for, and one that names another local file is
+reaching for something on this machine, so both are aborted before they load.
 
 The render writes a page map beside the PDF, ``<pdf>.pages.json``: how many
 pages the summary took and how many each receipt took. ``attach_pdf`` reads it
@@ -47,6 +47,7 @@ import sys
 from pathlib import Path
 from string import Template
 from urllib.parse import urlsplit
+from urllib.request import url2pathname
 
 from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import sync_playwright
@@ -68,7 +69,6 @@ BROWSER_ENV = "BOOMERANG_BROWSER"
 # which the old 900px viewport was not: a section measured 852px wide and
 # printed 691px wide, so every width the fit pass worked from was wrong.
 VIEWPORT = {"width": 739, "height": 960}
-REMOTE_SCHEMES = {"http", "https"}
 MARGIN = {"top": "0.5in", "bottom": "0.5in", "left": "0.4in", "right": "0.4in"}
 
 TITLE_RE = re.compile(r"<title[^>]*>(.*?)</title>", re.IGNORECASE | re.DOTALL)
@@ -251,12 +251,24 @@ def launch_browser(play):
     raise RuntimeError(MISSING_BROWSER) from last
 
 
-def block_remote_requests(route) -> None:
-    """Abort anything the page asks for over http or https, allow the rest."""
-    if urlsplit(route.request.url).scheme.lower() in REMOTE_SCHEMES:
+def packet_requests_only(packet: Path):
+    """A route handler that lets the page load the packet file and data: URLs, nothing else.
+
+    A packet is one self contained file, its images inlined as data: URLs, so
+    any other file address is a receipt reaching for a file on this machine.
+    """
+    packet = Path(packet).resolve()
+
+    def handle(route) -> None:
+        parts = urlsplit(route.request.url)
+        scheme = parts.scheme.lower()
+        own = scheme == "file" and not parts.netloc and Path(url2pathname(parts.path)) == packet
+        if scheme == "data" or own:
+            route.continue_()
+            return
         route.abort()
-        return
-    route.continue_()
+
+    return handle
 
 
 def page_map_path(pdf_path: Path) -> Path:
@@ -308,7 +320,7 @@ def _count_pages(page, sections: list[dict]) -> list[int]:
     return [_pdf_pages(page, at) - behind for at in range(len(sections))]
 
 
-def _print_to_pdf(play, url: str, pdf_path: Path) -> tuple[str, list[dict], list[int]]:
+def _print_to_pdf(play, html_path: Path, pdf_path: Path) -> tuple[str, list[dict], list[int]]:
     """Open the packet under print media, fit each receipt, and print to PDF.
 
     Returns the channel the browser came from, what the fit pass measured and
@@ -328,8 +340,8 @@ def _print_to_pdf(play, url: str, pdf_path: Path) -> tuple[str, list[dict], list
     try:
         context = browser.new_context(viewport=VIEWPORT, java_script_enabled=False)
         page = context.new_page()
-        page.route("**/*", block_remote_requests)
-        page.goto(url, wait_until="load")
+        page.route("**/*", packet_requests_only(html_path))
+        page.goto(html_path.as_uri(), wait_until="load")
         page.emulate_media(media="print")
         sections = page.evaluate(FIT_JS)
         pages = _count_pages(page, sections)
@@ -354,7 +366,7 @@ def render(html_path: Path, pdf_path: Path) -> tuple[int, str, dict]:
     pdf_path.parent.mkdir(parents=True, exist_ok=True)
     title = html_title(html_path)
     with sync_playwright() as play:
-        channel, sections, pages = _print_to_pdf(play, html_path.as_uri(), pdf_path)
+        channel, sections, pages = _print_to_pdf(play, html_path, pdf_path)
     _stamp_title(pdf_path, title)
     mapping = _page_map(pdf_path, sections, pages)
     page_map_path(pdf_path).write_text(json.dumps(mapping, indent=2) + "\n", encoding="utf-8")
