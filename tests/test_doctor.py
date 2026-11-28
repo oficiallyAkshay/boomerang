@@ -198,7 +198,7 @@ def test_a_pin_that_names_no_channel_is_the_shipped_order(
 def test_the_renderer_order_wins_when_the_renderer_imports(
     barren: Path, monkeypatch: pytest.MonkeyPatch
 ):
-    """With render_pdf present it is the one asked, and doctor does not second guess it."""
+    """With render_pdf present, doctor reads the same pin it would."""
     monkeypatch.setenv("BOOMERANG_BROWSER", "chromium")
     assert doctor.channels_to_check() == ("chromium",)
 

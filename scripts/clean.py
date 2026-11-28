@@ -1054,12 +1054,7 @@ def _pattern_problems(loaded: dict) -> list[str]:
         if not isinstance(entries, list):
             continue
         for index, pattern in enumerate(entries):
-            if not isinstance(pattern, str):
-                continue
-            try:
-                re.compile(pattern)
-            except re.error as error:
-                problems.append(f"{key} {index} does not compile: {error}")
+            problems.extend(_regex_problems(f"{key} {index}", pattern))
     return problems
 
 
@@ -1230,51 +1225,20 @@ def _printed_amounts(fragment: str) -> int:
     return len(MONEY_RE.findall(MARKUP_RE.sub(" ", fragment)))
 
 
-def _apply_strip_patterns(body: str, rules: dict) -> tuple[str, list[str]]:
-    """Apply a vendor's strip patterns, one at a time, keeping every amount.
+def _apply_guarded(body: str, rules: dict, kind: str, pairs: list) -> tuple[str, list[str]]:
+    """Apply a vendor's regex and replacement pairs, one at a time, keeping every amount.
 
-    A pattern is kept only when the fragment still prints as many money
-    strings as it did before. Vendor rows are written by the vendor, and a
-    promo that shares a table row with the total is common enough that a
-    pattern which takes the total with it has to lose rather than the total.
+    Strip patterns come here as pairs with an empty replacement, and replace
+    pairs as they are written. A pair is kept only when the fragment still
+    prints as many money strings as it did before. Vendor rows are written by
+    the vendor, and a promo that shares a table row with the total is common
+    enough that a pattern which takes the total with it has to lose rather than
+    the total; a rewrite is no better a reason to lose a total than a removal.
 
     Returns the fragment and the lines describing what was skipped. The lines
     come back rather than going to stderr here, so a caller cleaning a whole
     directory prints them in whatever order it is working through its files.
     """
-    patterns = rules.get("strip_regex") or []
-    vendor = str(rules.get("name") or GENERIC)
-    warnings: list[str] = []
-    kept = _printed_amounts(body)
-    for index, pattern in enumerate(patterns):
-        candidate = re.sub(pattern, "", body, flags=re.DOTALL | re.IGNORECASE)
-        found = _printed_amounts(candidate)
-        if found < kept:
-            warnings.append(
-                f"clean: {vendor} strip pattern {index} skipped, "
-                "it would have taken an amount with it"
-            )
-            continue
-        body = candidate
-        kept = found
-    return body, warnings
-
-
-def _apply_replacements(body: str, rules: dict) -> tuple[str, list[str]]:
-    """Apply a vendor's replace pairs, one at a time, keeping every amount.
-
-    A strip pattern takes markup out. A replace pair rewrites it in place, for
-    the cases where the vendor's own markup lays a receipt out for a mail
-    client's width and not for a packet's. Each pair is a regex and a
-    replacement, fed to ``re.sub`` the same way a strip pattern is, and guarded
-    the same way: a pair whose result prints fewer money strings than the
-    fragment did before is skipped and named, because a rewrite is no better a
-    reason to lose a total than a removal is.
-
-    Returns the fragment and the lines describing what was skipped, the same
-    way ``_apply_strip_patterns`` does.
-    """
-    pairs = rules.get("replace") or []
     vendor = str(rules.get("name") or GENERIC)
     warnings: list[str] = []
     kept = _printed_amounts(body)
@@ -1283,7 +1247,7 @@ def _apply_replacements(body: str, rules: dict) -> tuple[str, list[str]]:
         found = _printed_amounts(candidate)
         if found < kept:
             warnings.append(
-                f"clean: {vendor} replace pattern {index} skipped, "
+                f"clean: {vendor} {kind} pattern {index} skipped, "
                 "it would have taken an amount with it"
             )
             continue
@@ -1320,7 +1284,7 @@ def clean_html(raw: str, rules: dict | None = None, image_cache: Path | None = N
     body = raw or ""
 
     body = COMMENT_RE.sub("", body)
-    body, warnings = _apply_replacements(body, rules)
+    body, warnings = _apply_guarded(body, rules, "replace", rules.get("replace") or [])
     body, styles = _take_styles(body)
     body = _strip_script(body)
     body = HEAD_RE.sub("", body)
@@ -1332,7 +1296,8 @@ def clean_html(raw: str, rules: dict | None = None, image_cache: Path | None = N
     body = WRAPPER_RE.sub("", body)
     body = IMG_RE.sub(lambda m: "" if _is_tracking_pixel(m.group(0)) else m.group(0), body)
 
-    body, stripped = _apply_strip_patterns(body, rules)
+    strips = [(pattern, "") for pattern in rules.get("strip_regex") or []]
+    body, stripped = _apply_guarded(body, rules, "strip", strips)
     for line in warnings + stripped:
         print(line, file=sys.stderr)
 

@@ -1547,6 +1547,14 @@ def test_load_vendor_rules_rejects_a_pattern_that_does_not_compile(
         clean.load_vendor_rules(tmp_path)
 
 
+@pytest.mark.parametrize("key", ["strip_regex", "subject_patterns", "unwrap_links_matching"])
+def test_load_vendor_rules_rejects_a_pattern_that_is_not_a_string(key: str, tmp_path: Path) -> None:
+    """Refused at load time, not skipped here and raised later mid clean."""
+    write_lyft_with(tmp_path, **{key: ["fine", 7]})
+    with pytest.raises(ValueError, match=f"{key} 1 must be a string"):
+        clean.load_vendor_rules(tmp_path)
+
+
 def test_a_pattern_key_of_the_wrong_shape_is_reported_once(tmp_path: Path) -> None:
     """The shape complaint stands on its own; the compiling passes over it."""
     write_lyft_with(tmp_path, strip_regex="not a list", subject_patterns=[7])
