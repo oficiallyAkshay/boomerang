@@ -412,6 +412,10 @@ def test_a_receipt_that_never_went_through_the_cleaner_is_a_problem(
         "<html><body><p>Total</p></body></html>",
         "<head><title>Receipt</title></head><p>Total</p>",
         '<img src="x" onerror="alert(1)"><p>Total</p>',
+        '<meta http-equiv="refresh" content="0;url=https://example.com"><p>Total</p>',
+        "<IMG SRC=x ONERROR=alert(1)><p>Total</p>",
+        "<img/onerror=alert(1)><p>Total</p>",
+        '<img src="x"onerror="alert(1)"><p>Total</p>',
     ],
 )
 def test_every_uncleaned_marker_is_caught(data: dict, tmp_path: Path, body: str) -> None:
@@ -428,6 +432,22 @@ def test_a_cleaned_fragment_is_not_reported(data: dict, tmp_path: Path) -> None:
     rid = data["receipts"][0]["rid"]
     (folder / f"{rid}.html").write_text(
         "<style>.rc .a{color:red}</style>\n<table><tr><td>Total</td></tr></table>",
+        encoding="utf-8",
+    )
+    assert build.validate(data, folder) == []
+
+
+def test_text_that_only_looks_like_a_marker_is_not_reported(data: dict, tmp_path: Path) -> None:
+    """A kept header, a content= query and inlined image data are what clean.py leaves."""
+    folder = tmp_path / "receipts"
+    folder.mkdir()
+    rid = data["receipts"][0]["rid"]
+    (folder / f"{rid}.html").write_text(
+        "<header><p>Your receipt</p></header>\n"
+        '<img src="https://cdn.example.com/logo.png?content=1" alt="">\n'
+        '<img src="data:image/png;base64,iVBORw0KGgo+/onAB=" alt="">\n'
+        "<img src=data:image/png;base64,iVBORw0KGgo+/onAB= alt=''>\n"
+        "<p>Turn on=off at checkout</p>",
         encoding="utf-8",
     )
     assert build.validate(data, folder) == []

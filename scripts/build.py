@@ -78,8 +78,17 @@ STREET_RE = re.compile(
 )
 MEAL_WORDS = ("breakfast", "brunch", "lunch", "dinner", "coffee", "snack")
 MEAL_MINUTES = 60
-# What a receipt fragment looks like when it never went through clean.py.
-UNCLEANED_RE = re.compile(r"<script|<html|<head|on\w+=", re.IGNORECASE)
+# What a receipt fragment looks like when it never went through clean.py: a
+# script, html, head or meta tag, or an on* handler attribute of a tag. The
+# attributes are walked whole and possessively, so a quoted or unquoted value
+# (an image address, inlined image data) never yields a handler of its own;
+# a name or bare value stops at "<", so unclosed tags cost one scan each.
+UNCLEANED_RE = re.compile(
+    r"<(?:script|html|head|meta)(?![\w-])"
+    r"|<[a-z][\w:-]*+(?:[\s/]++[^\s/=<>]++(?:\s*+=\s*+(?:\"[^\"]*+\"|'[^']*+'|[^\s<>]++))?+)*?"
+    r"[\s/]*+on\w+\s*=",
+    re.IGNORECASE,
+)
 
 # The cleaner leaves every vendor selector prefixed with this class, and the
 # packet gives each receipt that class plus its own ordinal, so the prefix is
