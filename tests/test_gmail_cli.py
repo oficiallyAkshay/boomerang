@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import base64
 import stat
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import gmail_cli
@@ -204,6 +205,16 @@ def test_search_follows_pagination_and_asks_for_full_pages():
     assert source.search("after:2026/06/07") == ["a", "b", "c"]
     assert messages.list_calls[0]["maxResults"] == 500
     assert messages.list_calls[0]["q"] == "after:2026/06/07"
+
+
+def test_each_thread_builds_its_own_service(monkeypatch: pytest.MonkeyPatch):
+    """The HTTP transport under a Gmail service is not thread safe, so no two threads share one."""
+    monkeypatch.setattr(gmail_cli, "build_service", lambda _token: object())
+    source = GmailSource()
+    with ThreadPoolExecutor(max_workers=1) as one, ThreadPoolExecutor(max_workers=1) as two:
+        first = one.submit(source.service).result()
+        assert one.submit(source.service).result() is first
+        assert two.submit(source.service).result() is not first
 
 
 def test_search_on_a_query_that_matches_nothing():

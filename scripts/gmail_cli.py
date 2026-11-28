@@ -18,6 +18,7 @@ import base64
 import json
 import os
 import sys
+import threading
 from pathlib import Path
 
 SCOPES = ["https://www.googleapis.com/auth/gmail.readonly"]
@@ -162,12 +163,19 @@ class GmailSource:
         """Hold a Gmail service, real or already built, and the token path."""
         self._service = service
         self._token = token
+        self._local = threading.local()
 
     def service(self):
-        """The Gmail service, building and caching one on first use."""
-        if self._service is None:
-            self._service = build_service(self._token)
-        return self._service
+        """The given service, else one built per thread on its first use.
+
+        fetch.py calls this from thread pools, and the HTTP transport under a
+        Gmail service is not thread safe, so no two threads share one.
+        """
+        if self._service is not None:
+            return self._service
+        if getattr(self._local, "service", None) is None:
+            self._local.service = build_service(self._token)
+        return self._local.service
 
     def search(self, query: str) -> list[str]:
         """Every message id matching the query, following pagination."""

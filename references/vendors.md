@@ -208,7 +208,7 @@ rewrite of the vendor's markup but the packet's own scoping: each receipt's
 stylesheet is scoped to its own card, so the row lays itself out inside that
 card and the total prints on one line with the vendor's markup untouched. The
 `replace` field is still there for a vendor that needs it. It is optional, it
-holds `[regex, replacement]` pairs applied with `re.sub` after the strip
+holds `[regex, replacement]` pairs applied with `re.sub` before the strip
 patterns, and the amount guard covers a rewrite the same way it covers a
 removal: a pair that would leave the fragment printing fewer money strings is
 skipped and named on stderr.

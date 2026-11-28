@@ -79,28 +79,12 @@ def playwright_cache() -> Path:
 def channels_to_check() -> tuple[str, ...]:
     """The channels to look for, in order, honouring ``BOOMERANG_BROWSER``.
 
-    Where ``render_pdf`` imports, its own order is asked for, so a pinned run
-    is checked against the browser it will really use and an unknown pin is
-    refused there.
-
-    Where it does not import, which is every machine that has not installed
-    playwright yet and so the machine most likely to be running this, the pin
-    is read here instead. The variable names a browser whether or not the
-    renderer is present to be asked about it, and reporting chrome as the
-    browser to a run pinned to msedge would be a wrong answer, not a missing
-    one. A value that names no channel is not a pin and falls back to the
-    shipped order, which is what ``render_pdf`` refusing it comes to as well.
+    The pin is read here rather than asked of ``render_pdf``, which does not
+    import on a machine that has not installed playwright yet, the machine
+    most likely to be running this. Reporting chrome as the browser to a run
+    pinned to msedge would be a wrong answer, not a missing one. A value that
+    names no channel is not a pin and falls back to the shipped order.
     """
-    try:
-        from render_pdf import wanted_channels
-
-        return tuple(wanted_channels())
-    except Exception:  # noqa: S110
-        # playwright not being importable yet is exactly the case this
-        # function exists to run before, on the machine most likely to hit
-        # it; any other import failure falls back to the same shipped order,
-        # which is what an unrecognised pin already resolves to below.
-        pass
     forced = os.environ.get(BROWSER_ENV, "").strip().lower()
     return (forced,) if forced in CHANNELS else CHANNELS
 
