@@ -27,7 +27,7 @@ changed lines hold to the same 100 percent, which CI enforces with diff-cover.
 - Never bypass a hook, and never edit a gate's own configuration to make it
   pass.
 - Nothing identifying reaches a file or a commit message; the prose and
-  privacy gate checks every commit against a hashed denylist.
+  privacy gate scans every tracked file against a hashed denylist.
 
 See `.github/CONTRIBUTING.md` for the full contribution process, the vendor
 and policy rule contracts, and what CI runs.
