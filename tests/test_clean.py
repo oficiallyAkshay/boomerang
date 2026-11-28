@@ -146,7 +146,16 @@ def test_meta_and_link_outside_head_are_removed() -> None:
 
 @pytest.mark.parametrize(
     "removed",
-    ["<meta>", "<meta><meta>", "<link rel='x'>", '<img width="1" src="https://t.example/o.gif">'],
+    [
+        "<meta>",
+        "<meta><meta>",
+        "<link rel='x'>",
+        '<img width="1" src="https://t.example/o.gif">',
+        '<a href="https://click.example.com/x">',
+        '<a href="https://click.example.com/x"></a>',
+        '<b onclick="x">',
+        '<b style="behavior:url(x)">',
+    ],
 )
 def test_a_removed_tag_cannot_join_its_neighbours_into_a_redirect(removed: str) -> None:
     """Taking out one tag must not close the gap into a live page redirect."""
