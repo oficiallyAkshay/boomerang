@@ -1,0 +1,18 @@
+{
+  "badge": "182 (7d) \u2022 2,493 (all-time)",
+  "last7": 182,
+  "last7_short": "182",
+  "metric": "clones",
+  "repo": "oficiallyAkshay/boomerang",
+  "schema": 1,
+  "since": "2026-09-06",
+  "total": 2493,
+  "total_short": "2,493",
+  "updated": "2026-12-05",
+  "window": {
+    "count": 522,
+    "days": 14,
+    "uniques": 139
+  },
+  "window_short": "522"
+}
