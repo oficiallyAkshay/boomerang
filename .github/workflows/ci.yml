@@ -97,8 +97,6 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # diff-cover needs history on both sides to find a merge base.
-          fetch-depth: 0
           persist-credentials: false
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
@@ -122,20 +120,6 @@ jobs:
           files: coverage.xml
           fail_ci_if_error: false
 
-      - name: diff coverage
-        if: github.event_name == 'pull_request'
-        # Fetch main in full over an authenticated URL. A shallow fetch
-        # leaves no commit in common with a rebased branch, and diff-cover
-        # then has no merge base to compare against; persist-credentials is
-        # false on the checkout above, and the repository is private until
-        # the owner flips it public, so an anonymous fetch would fail too.
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GH_REPOSITORY: ${{ github.repository }}
-        run: |
-          git fetch "https://x-access-token:${GH_TOKEN}@github.com/${GH_REPOSITORY}.git" \
-            main:refs/remotes/origin/main
-          uv run diff-cover coverage.xml --compare-branch=origin/main --fail-under=100
       - run: uv run python examples/build_example.py --check
 
   # The one context the branch ruleset requires. It exists on every run, forks

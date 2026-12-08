@@ -14,8 +14,8 @@ uv run python scripts/check_prose.py --packet examples/packet.html
 uv run python examples/build_example.py --check
 ```
 
-All four must pass. Coverage stays at the floor recorded in `pyproject.toml`;
-changed lines hold to the same 100 percent, which CI enforces with diff-cover.
+All four must pass. Coverage stays at the 100 percent floor recorded in
+`pyproject.toml`, which pytest enforces, so every changed line is covered too.
 
 ## Rules that bind agents here
 

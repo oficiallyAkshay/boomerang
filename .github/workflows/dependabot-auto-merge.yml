@@ -4,7 +4,7 @@
 # Dependabot pull request keeps commits landing on main on their own, which
 # resets that clock without anyone watching for it. Auto-merge only arms
 # the merge: the branch ruleset's required check (the ci job, which itself
-# waits on the coverage and diff-cover legs) still has to pass before GitHub
+# waits on the checks and coverage legs) still has to pass before GitHub
 # actually merges anything.
 name: dependabot auto-merge
 
