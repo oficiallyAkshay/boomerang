@@ -168,7 +168,6 @@ it cannot authenticate until the repository is public.
 | verify actions are pinned | `checks` | yes |
 | dependency audit | `checks` | yes |
 | pytest with coverage | `test`, on 3.11 and 3.13 | yes |
-| diff coverage at 100 percent | `test`, pull requests only | yes |
 | example check | `test`, on 3.11 and 3.13 | yes |
 | coverage upload | `test`, on 3.13 only | no |
 | gate | `ci` | yes |
@@ -182,7 +181,7 @@ triaged, not a ruleset failure.
 
 | Workflow | What it does | Runs on |
 | --- | --- | --- |
-| `readme-check.yml` | Holds the README, `AGENTS.md` and `.github/CONTRIBUTING.md` to shape and honesty | Every push, every pull request, weekly |
+| `readme-check.yml` | Holds the README, `AGENTS.md` and `.github/CONTRIBUTING.md` to shape and honesty | Every push to main, every pull request, weekly |
 | `codeql.yml` | Scans the Python source and the workflow files for known vulnerability patterns | Every push to main, every pull request, weekly |
 | `scorecard.yml` | Rates the repository's own supply-chain hygiene and publishes the score | Every push to main, weekly |
 | `dependency-review.yml` | Scans a pull request's manifest changes for a known-vulnerable package | Every pull request |

@@ -21,7 +21,6 @@ dev = [
     "pytest==9.2.0",
     "pytest-cov==7.1.0",
     "ruff==0.17.6",
-    "diff-cover==11.0.4",
     "pre-commit==4.7.0",
 ]
 
@@ -85,8 +84,8 @@ branch = true
 concurrency = ["greenlet", "thread"]
 
 [tool.coverage.report]
-# Every line and branch the suite can reach, held at 100 percent; diff-cover
-# holds changed lines to the same 100 in CI. STR-001 (standard library only
+# Every line and branch the suite can reach, held at 100 percent, so every
+# changed line is covered too and no separate diff check is needed. STR-001 (standard library only
 # at runtime) stays an accepted ossemble finding on its own axis: playwright
 # renders the packet and pypdf counts its pages, which is a dependency-count
 # question, not a coverage one, so it does not move this floor.

@@ -1,16 +1,18 @@
 name: readme check
 
 on:
-  push:
   pull_request:
+  push:
+    branches: [main]
   schedule:
     - cron: "0 9 * * 1"
 
 permissions: {}
 
 # Keyed the same way ci.yml is: by ref on a pull request, so a second push
-# cancels the first, and by commit sha on a push to a branch, so no two
-# pushes step on each other but neither is ever cancelled outright.
+# cancels the first, and by commit sha on a push to main, so no two pushes
+# step on each other but neither is ever cancelled outright. Push runs only
+# on main, so a push to a pull request branch starts one run, not two.
 concurrency:
   group: readme-check-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
