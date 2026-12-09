@@ -17,7 +17,8 @@ concurrency:
 
 jobs:
   # One runner for everything that reads the tree without running the test
-  # suite: hooks, the packet gate, secrets, pin verification, dependency audit.
+  # suite: hooks, the packet gate, secrets, and pin verification. The dependency
+  # audit runs in audit.yml, weekly and on every pyproject.toml change.
   checks:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -73,14 +74,6 @@ jobs:
           fix: "false"
           verify: "true"
 
-      # Audit the resolved dependency set, runtime and dev alike, against the
-      # advisory database. A known vulnerability fails the job.
-      - name: dependency audit
-        run: |
-          uv export --format requirements-txt --all-extras \
-            --no-emit-project > "${RUNNER_TEMP}/requirements.txt"
-          uvx pip-audit --requirement "${RUNNER_TEMP}/requirements.txt"
-
   # The declared floor and the newest release. Both legs run to completion so
   # a version-specific failure is visible on its own.
   test:
@@ -106,7 +99,8 @@ jobs:
       # No browser download: the ubuntu runner image ships Google Chrome and
       # Microsoft Edge, which is what the renderer asks for first.
       - run: uv sync --all-extras
-      - run: uv run pytest --cov=scripts --cov-report=xml --cov-report=term
+      # Four workers: the suite is mostly waiting on browser renders.
+      - run: uv run pytest -n 4 --cov=scripts --cov-report=xml --cov-report=term
 
       # One report per run, so only the newest leg uploads. The upload is
       # tokenless: it authenticates with the job's OIDC identity, which

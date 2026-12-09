@@ -380,7 +380,10 @@ def counting_server():
     """A local server that answers nothing and remembers being asked."""
     CountingHandler.asked = []
     server = HTTPServer(("127.0.0.1", 0), CountingHandler)
-    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    # A short poll so shutdown() returns at once instead of after up to 0.5 s.
+    thread = threading.Thread(
+        target=server.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True
+    )
     thread.start()
     try:
         yield server
