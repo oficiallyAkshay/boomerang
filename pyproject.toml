@@ -78,7 +78,6 @@ convention = "pep257"
 
 [tool.coverage.run]
 source = ["scripts"]
-omit = ["scripts/gmail_cli.py"]
 branch = true
 # greenlet for the playwright render, thread for the pools in fetch.py and
 # clean.py. Without thread, work done in a worker reads as never run at all.
