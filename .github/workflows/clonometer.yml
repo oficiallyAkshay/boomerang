@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     # The action uses TRAFFIC_TOKEN for its reads and writes. The workflow
-    # token only opens the failure issue below.
+    # token only opens and closes the failure issue below.
     permissions:
       issues: write
     steps:
@@ -28,10 +28,23 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          title="The nightly clonometer run failed"
+          title="The clonometer run failed"
           open=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')
           if [ -n "$open" ]; then
             gh issue comment "$open" -R "$GITHUB_REPOSITORY" --body "$RUN_URL"
           else
             gh issue create -R "$GITHUB_REPOSITORY" --title "$title" --body "$RUN_URL"
           fi
+      # A passing run closes the open failure issue, under the old title too,
+      # so an issue opened before the rename closes as well.
+      - if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          for title in "The clonometer run failed" "The nightly clonometer run failed"; do
+            gh issue list -R "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json number --jq '.[].number' |
+              while read -r n; do
+                gh issue close "$n" -R "$GITHUB_REPOSITORY" --comment "Passed in $RUN_URL"
+              done
+          done
