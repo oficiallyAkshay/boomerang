@@ -27,3 +27,15 @@ updates:
     groups:
       pip:
         patterns: ["*"]
+
+  # The hook revs in .pre-commit-config.yaml, each pinned to a commit with its
+  # tag in a frozen comment.
+  - package-ecosystem: "pre-commit"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    groups:
+      pre-commit:
+        patterns: ["*"]
