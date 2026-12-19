@@ -1,0 +1,18 @@
+{
+  "badge": "0 (7d) \u2022 8 (all-time)",
+  "last7": 0,
+  "last7_short": "0",
+  "metric": "views",
+  "repo": "oficiallyAkshay/boomerang",
+  "schema": 1,
+  "since": "2026-09-06",
+  "total": 8,
+  "total_short": "8",
+  "updated": "2026-12-19",
+  "window": {
+    "count": 6,
+    "days": 14,
+    "uniques": 6
+  },
+  "window_short": "6"
+}
