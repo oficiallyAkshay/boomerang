@@ -86,7 +86,7 @@ No credential is required for the core flow; the optional Gmail fallback needs a
 - ❌ sends telemetry
 
 By default, `policy.md` sets the rules; your own copy of the [local override template](references/policy.local.example.md) overrides it.
-By default, the browser is Chrome, then Edge, then Chromium; `BOOMERANG_BROWSER` overrides it.
+By default, the browser is the one `CHROME` names, else Chrome, then Edge, then Chromium; `BOOMERANG_BROWSER` overrides both. On macOS your own Google Chrome is used only when `BOOMERANG_BROWSER=chrome`, because a hidden copy of it takes over the app.
 By default, email goes through the host's own tool; set `BOOMERANG_GMAIL_CLIENT_SECRET` for the Gmail fallback.
 
 ## Badges

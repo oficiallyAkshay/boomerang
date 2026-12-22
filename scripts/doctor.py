@@ -43,10 +43,7 @@ EMAIL_REMINDER = """email       host's job  the host's email tool, or the bundle
 # as the two channels allow.
 BROWSERS = {
     "chrome": (
-        (
-            "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-            r"C:\Program Files\Google\Chrome\Application\chrome.exe",
-        ),
+        (r"C:\Program Files\Google\Chrome\Application\chrome.exe",),
         ("google-chrome", "google-chrome-stable"),
     ),
     "msedge": (
@@ -102,6 +99,9 @@ def _installed(channel: str) -> bool:
 
 def find_browser() -> str | None:
     """The first channel this machine has, in the order the renderer wants them."""
+    named = os.environ.get("CHROME", "").strip()
+    if named and Path(named).exists() and not os.environ.get(BROWSER_ENV, "").strip():
+        return "chromium"
     return next((channel for channel in channels_to_check() if _installed(channel)), None)
 
 
