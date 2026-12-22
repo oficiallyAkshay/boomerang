@@ -76,6 +76,7 @@ def barren(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
     empty.mkdir()
     monkeypatch.setenv("PLAYWRIGHT_BROWSERS_PATH", str(empty))
     monkeypatch.delenv("BOOMERANG_BROWSER", raising=False)
+    monkeypatch.delenv("CHROME", raising=False)
     return tmp_path
 
 
@@ -112,6 +113,13 @@ def test_the_shipped_table_names_a_place_for_every_channel_but_chromium():
     assert set(doctor.CHANNELS) - set(doctor.BROWSERS) == {"chromium"}
     for places, names in doctor.BROWSERS.values():
         assert places and names
+
+
+def test_the_browser_chrome_names_is_found(barren: Path, monkeypatch: pytest.MonkeyPatch):
+    named = barren / "my-chrome"
+    named.write_text("")
+    monkeypatch.setenv("CHROME", str(named))
+    assert doctor.find_browser() == "chromium"
 
 
 def test_a_downloaded_chromium_is_found(barren: Path, monkeypatch: pytest.MonkeyPatch):

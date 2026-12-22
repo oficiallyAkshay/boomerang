@@ -268,6 +268,8 @@ def test_no_browser_at_all_names_chrome_edge_and_the_install_command(
 ) -> None:
     """Every channel fails, so the run stops and says what to install."""
     chromium = FakeChromium()
+    monkeypatch.delenv("CHROME", raising=False)
+    monkeypatch.setattr(render_pdf.sys, "platform", "linux")
     monkeypatch.delenv(render_pdf.BROWSER_ENV, raising=False)
     monkeypatch.setattr(render_pdf, "sync_playwright", FakePlaywright(chromium))
     with pytest.raises(RuntimeError) as caught:
@@ -275,7 +277,7 @@ def test_no_browser_at_all_names_chrome_edge_and_the_install_command(
     message = str(caught.value)
     assert message == (
         "No Chrome, Edge or Chromium found. Install Google Chrome or Microsoft Edge, "
-        "or run: uv run playwright install chromium"
+        "or run: uv run playwright install chromium, or set CHROME to a browser"
     )
     assert chromium.tried == ["chrome", "msedge", "chromium"]
 
@@ -283,6 +285,8 @@ def test_no_browser_at_all_names_chrome_edge_and_the_install_command(
 def test_edge_is_used_when_chrome_is_missing(monkeypatch) -> None:
     """The order is Chrome, then Edge, then a downloaded Chromium."""
     chromium = FakeChromium(working="msedge")
+    monkeypatch.delenv("CHROME", raising=False)
+    monkeypatch.setattr(render_pdf.sys, "platform", "linux")
     monkeypatch.delenv(render_pdf.BROWSER_ENV, raising=False)
     browser, channel = render_pdf.launch_browser(FakePlaywright(chromium))
     assert channel == "msedge"
@@ -290,9 +294,24 @@ def test_edge_is_used_when_chrome_is_missing(monkeypatch) -> None:
     assert chromium.tried == ["chrome", "msedge"]
 
 
+def test_macos_skips_the_installed_chrome_and_takes_the_named_one(monkeypatch) -> None:
+    monkeypatch.delenv(render_pdf.BROWSER_ENV, raising=False)
+    monkeypatch.delenv("CHROME", raising=False)
+    monkeypatch.setattr(render_pdf.sys, "platform", "darwin")
+    assert render_pdf.wanted_channels() == ("msedge", "chromium")
+
+    class Named:
+        def launch(self, executable_path: str) -> str:
+            return executable_path
+
+    monkeypatch.setenv("CHROME", "/x/chrome")
+    assert render_pdf.launch_browser(FakePlaywright(Named())) == ("/x/chrome", "chromium")
+
+
 def test_the_env_override_pins_the_run_to_one_browser(monkeypatch) -> None:
     """BOOMERANG_BROWSER skips the search and asks for that browser only."""
     chromium = FakeChromium(working="chromium")
+    monkeypatch.delenv("CHROME", raising=False)
     monkeypatch.setenv(render_pdf.BROWSER_ENV, "chromium")
     _browser, channel = render_pdf.launch_browser(FakePlaywright(chromium))
     assert channel == "chromium"

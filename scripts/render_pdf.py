@@ -55,7 +55,7 @@ from pypdf import PdfReader, PdfWriter
 
 MISSING_BROWSER = (
     "No Chrome, Edge or Chromium found. Install Google Chrome or Microsoft Edge, "
-    "or run: uv run playwright install chromium"
+    "or run: uv run playwright install chromium, or set CHROME to a browser"
 )
 
 # Tried in this order. The first two are browsers the machine already has;
@@ -230,7 +230,9 @@ def wanted_channels() -> tuple[str, ...]:
     """
     forced = os.environ.get(BROWSER_ENV, "").strip().lower()
     if not forced:
-        return CHANNELS
+        # A headless copy of the Mac's own Google Chrome takes its place, so the
+        # next click on Chrome lands in the hidden one. Not used unless pinned.
+        return tuple(c for c in CHANNELS if not (c == "chrome" and sys.platform == "darwin"))
     if forced not in CHANNELS:
         raise RuntimeError(f"{BROWSER_ENV} must be one of {', '.join(CHANNELS)}, not {forced!r}")
     return (forced,)
@@ -243,6 +245,12 @@ def launch_browser(play):
     browser error when none of them launches.
     """
     last: PlaywrightError | None = None
+    named = os.environ.get("CHROME", "").strip()
+    if named and not os.environ.get(BROWSER_ENV, "").strip():
+        try:
+            return play.chromium.launch(executable_path=named), "chromium"
+        except PlaywrightError as exc:
+            last = exc
     for channel in wanted_channels():
         try:
             return play.chromium.launch(channel=channel), channel
