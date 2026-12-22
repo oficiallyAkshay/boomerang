@@ -308,6 +308,20 @@ def test_macos_skips_the_installed_chrome_and_takes_the_named_one(monkeypatch) -
     assert render_pdf.launch_browser(FakePlaywright(Named())) == ("/x/chrome", "chromium")
 
 
+def test_a_named_browser_that_will_not_start_falls_back_to_the_search(monkeypatch) -> None:
+    class Broken(FakeChromium):
+        def launch(self, channel: str | None = None, executable_path: str | None = None):
+            if executable_path:
+                raise PlaywrightError("not a browser")
+            return super().launch(channel=channel)
+
+    monkeypatch.delenv(render_pdf.BROWSER_ENV, raising=False)
+    monkeypatch.setenv("CHROME", "/x/gone")
+    monkeypatch.setattr(render_pdf.sys, "platform", "linux")
+    _browser, channel = render_pdf.launch_browser(FakePlaywright(Broken(working="chrome")))
+    assert channel == "chrome"
+
+
 def test_the_env_override_pins_the_run_to_one_browser(monkeypatch) -> None:
     """BOOMERANG_BROWSER skips the search and asks for that browser only."""
     chromium = FakeChromium(working="chromium")
