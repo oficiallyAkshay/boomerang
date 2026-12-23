@@ -1,2 +1,2 @@
-playwright==1.65.3
-pypdf==7.3.1
+playwright==1.66.0
+pypdf==7.4.0
