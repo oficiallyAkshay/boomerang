@@ -164,6 +164,7 @@ it cannot authenticate until the repository is public.
 | --- | --- | --- |
 | pre-commit hooks, gitleaks skipped | `checks` | yes |
 | packet prose and privacy gate | `checks` | yes |
+| leak guard over the new commits, general rules only | `checks` | yes |
 | secrets scan over the whole history | `checks` | yes |
 | verify actions are pinned | `checks` | yes |
 | dependency audit | `checks` | yes |

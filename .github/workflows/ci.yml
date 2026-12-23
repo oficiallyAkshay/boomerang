@@ -58,6 +58,13 @@ jobs:
       - name: packet prose and privacy gate
         run: uv run python scripts/check_prose.py --packet examples/packet.html
 
+      # Spillproof screens the commits this run adds, by the general rules
+      # only: no private list, no hash and no secret. It needs the full
+      # history the checkout above fetched. It is one step here, so the run
+      # has no extra job.
+      - name: leak guard
+        uses: oficiallyAkshay/spillproof@f111f517e6447d79d2fe1494180a2c7cb52fae0e # v0.2.0
+
       - name: secrets scan
         uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
         env:
