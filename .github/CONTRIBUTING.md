@@ -105,7 +105,7 @@ The layout.
 | `scripts/` | Everything deterministic: fetch, clean, cards, build, render, splice, gate |
 | `vendors/<name>/` | One `rules.json` and one scrubbed sample |
 | `references/` | `interfaces.md`, `vendors.md`, `hosts.md`, `policy.local.example.md` |
-| `tests/` | pytest, the fixture maker, the hashed denylist |
+| `tests/` | pytest, the fixture maker |
 | `examples/` | The committed worked packet, built from the vendor samples |
 | `readmerlin.json` | The count-source command behind the README's vendor badge |
 
@@ -206,6 +206,5 @@ proves the row before you open the pull request.
 **Git.** One branch per pull request. Never commit to `main`. Never
 `git add -A`. Plain-sentence titles. Merges are rebases.
 
-**Privacy.** Nothing identifying reaches a file or a commit message. The gate
-matches a hashed denylist, `tests/pii_denylist.sha256`, so the real values are
-not in the tree. They must never enter the history either.
+**Privacy.** Nothing identifying reaches a file or a commit message. Spillproof
+screens every change in CI, so the real values never enter the history.

@@ -26,8 +26,8 @@ All four must pass. Coverage stays at the 100 percent floor recorded in
   sentence stating the outcome.
 - Never bypass a hook, and never edit a gate's own configuration to make it
   pass.
-- Nothing identifying reaches a file or a commit message; the prose and
-  privacy gate scans every tracked file against a hashed denylist.
+- Nothing identifying reaches a file or a commit message; Spillproof screens
+  every change in CI.
 
 See `.github/CONTRIBUTING.md` for the full contribution process, the vendor
 and policy rule contracts, and what CI runs.

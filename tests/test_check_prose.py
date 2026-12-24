@@ -1,14 +1,13 @@
 """Tests for the prose and privacy gate.
 
 The two modes are tested apart, because they read different things. The tree
-scan resolves the repo root and the denylist from the script's own path, so
+scan resolves the repo root from the script's own path, so
 the probes at the end run it from two other directories and expect the same
 answer; packet mode reads one file and is the mode a host installation runs.
 """
 
 from __future__ import annotations
 
-import hashlib
 import runpy
 import subprocess
 import sys
@@ -22,10 +21,6 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 GATE = REPO_ROOT / "scripts" / "check_prose.py"
 
 
-def sha(phrase: str) -> str:
-    return hashlib.sha256(phrase.encode("utf-8")).hexdigest()
-
-
 def write(tmp_path: Path, name: str, text: str) -> Path:
     path = tmp_path / name
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -35,38 +30,13 @@ def write(tmp_path: Path, name: str, text: str) -> Path:
 
 def test_clean_file_has_no_errors(tmp_path: Path) -> None:
     path = write(tmp_path, "clean.md", "A short line.\nAnother one.\n")
-    assert check_prose.scan([path], set()) == []
+    assert check_prose.scan([path]) == []
 
 
 def test_em_dash_is_reported_with_line_number(tmp_path: Path) -> None:
     path = write(tmp_path, "prose.md", f"fine\nnot {EM_DASH} fine\n")
-    errors = check_prose.scan([path], set())
+    errors = check_prose.scan([path])
     assert errors == [f"{path.as_posix()}:2: em dash"]
-
-
-def test_denylist_hit_never_prints_the_phrase(tmp_path: Path) -> None:
-    denylist = {sha("acme widget corp")}
-    path = write(tmp_path, "leak.md", "the Acme Widget Corp invoice\n")
-    errors = check_prose.scan([path], denylist)
-    assert errors == [f"{path.as_posix()}:1: denylist hit"]
-    assert "acme" not in errors[0].lower()
-
-
-def test_single_token_and_bigram_hits(tmp_path: Path) -> None:
-    path = write(tmp_path, "tokens.md", "one Zephyrine two\nthree four five\n")
-    assert check_prose.scan([path], {sha("zephyrine")})
-    assert check_prose.scan([path], {sha("three four")})
-    assert check_prose.scan([path], {sha("three four five")})
-    assert check_prose.scan([path], {sha("three four five six")}) == []
-
-
-def test_a_four_word_phrase_is_caught(tmp_path: Path) -> None:
-    """Three words was short of the long names a denylist actually carries."""
-    path = write(tmp_path, "long.md", "the Zephyrine Holdings Group Limited invoice\n")
-    assert check_prose.MAX_NGRAM == 4
-    assert check_prose.scan([path], {sha("zephyrine holdings group limited")})
-    assert check_prose.scan([path], {sha("holdings group limited invoice")})
-    assert check_prose.scan([path], {sha("the zephyrine holdings group limited")}) == []
 
 
 def test_a_utf16_file_is_decoded_and_scanned(tmp_path: Path) -> None:
@@ -74,10 +44,10 @@ def test_a_utf16_file_is_decoded_and_scanned(tmp_path: Path) -> None:
     for name, encoding in (("le.md", "utf-16-le"), ("be.md", "utf-16-be")):
         path = tmp_path / name
         bom = "\ufeff"
-        path.write_bytes((bom + f"a line {EM_DASH} here\nand Zephyrine\n").encode(encoding))
+        path.write_bytes((bom + f"a line {EM_DASH} here\nand more\n").encode(encoding))
         assert check_prose.is_scannable(path) is True
-        errors = check_prose.scan([path], {sha("zephyrine")})
-        assert errors == [f"{path.as_posix()}:1: em dash", f"{path.as_posix()}:2: denylist hit"]
+        errors = check_prose.scan([path])
+        assert errors == [f"{path.as_posix()}:1: em dash"]
 
 
 def test_a_real_binary_file_is_still_skipped(tmp_path: Path) -> None:
@@ -86,30 +56,19 @@ def test_a_real_binary_file_is_still_skipped(tmp_path: Path) -> None:
     assert check_prose.is_scannable(path) is False
 
 
-def test_empty_denylist_short_circuits() -> None:
-    assert check_prose.line_hits_denylist("anything at all", set()) is False
-
-
 def test_binary_and_skipped_files_are_ignored(tmp_path: Path) -> None:
     binary = tmp_path / "logo.bin"
     binary.write_bytes(b"pre\x00post " + EM_DASH.encode())
     lock = write(tmp_path, "uv.lock", f"pinned {EM_DASH}\n")
-    hashes = write(tmp_path, "pii_denylist.sha256", f"{sha('zephyrine')}\n")
     image = tmp_path / "shot.png"
     image.write_bytes(b"\x89PNG")
     missing = tmp_path / "gone.md"
-    files = [binary, lock, hashes, image, missing]
-    assert check_prose.scan(files, {sha("zephyrine")}) == []
+    files = [binary, lock, image, missing]
+    assert check_prose.scan(files) == []
 
 
 def test_unreadable_path_is_not_scannable(tmp_path: Path) -> None:
     assert check_prose.is_scannable(tmp_path) is False
-
-
-def test_load_denylist_skips_comments_and_blanks(tmp_path: Path) -> None:
-    path = write(tmp_path, "list.sha256", f"# note\n\n{sha('zephyrine')}\n")
-    assert check_prose.load_denylist(path) == {sha("zephyrine")}
-    assert check_prose.load_denylist(tmp_path / "absent.sha256") == set()
 
 
 def test_packet_mode_flags_the_banned_word(tmp_path: Path, capsys) -> None:
@@ -153,14 +112,14 @@ def test_packet_mode_reads_the_packet_and_nothing_else(tmp_path: Path, monkeypat
 def test_the_packet_markup_rules_do_not_apply_to_the_tree(tmp_path: Path) -> None:
     """The repo is full of source that mentions both, and none of it is a packet."""
     path = write(tmp_path, "src.py", "DATA_RID = 'data-rid=\"'\nLINK = 'href=\"#top'\n")
-    assert check_prose.scan([path], set()) == []
+    assert check_prose.scan([path]) == []
 
 
 def test_the_packet_rules_come_on_together(tmp_path: Path) -> None:
     """One flag, because no caller ever wanted one of the three without the rest."""
     line = '<section data-rid="abc">Balance Due, see <a href="#r1">below</a></section>'
-    assert check_prose.scan_text("p.html", line, set()) == []
-    assert check_prose.scan_text("p.html", line, set(), packet=True) == [
+    assert check_prose.scan_text("p.html", line) == []
+    assert check_prose.scan_text("p.html", line, packet=True) == [
         "p.html:1: banned word",
         "p.html:1: data-rid attribute",
         "p.html:1: fragment link",
@@ -173,16 +132,6 @@ def test_main_is_quiet_on_a_clean_tree(tmp_path: Path, monkeypatch, capsys) -> N
     code = check_prose.main([])
     assert code == 0
     assert "check_prose: 0 errors" in capsys.readouterr().out
-
-
-def test_a_tree_scan_with_no_denylist_fails_loudly(monkeypatch, capsys) -> None:
-    """Zero errors from a gate that was checking nothing is the worst answer."""
-    monkeypatch.setattr(check_prose, "load_denylist", lambda *args: set())
-    monkeypatch.setattr(check_prose, "git_files", lambda root=None: [])
-    assert check_prose.main([]) == 1
-    out = capsys.readouterr().out
-    assert "no denylist at" in out
-    assert "0 errors" not in out
 
 
 def test_git_files_returns_tracked_paths() -> None:
@@ -206,7 +155,7 @@ def run_gate(cwd: Path, *args: str) -> subprocess.CompletedProcess:
 def test_both_modes_run_from_any_directory(where: str, tmp_path: Path) -> None:
     """Nothing is resolved against the working directory, so nothing depends on it.
 
-    The tree scan finds the repo and the denylist from the script's own path,
+    The tree scan finds the repo from the script's own path,
     and packet mode reads the file it was handed. A skill installed under a
     host's own folder runs from wherever the host happens to be.
     """

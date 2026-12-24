@@ -1131,13 +1131,11 @@ def test_a_non_usd_currency_reaches_every_row(data: dict, receipts: Path) -> Non
 
 
 def test_the_rendered_packet_passes_the_prose_gate(packet: str, tmp_path: Path) -> None:
-    root = Path(__file__).resolve().parents[1]
-    denylist = check_prose.load_denylist(root / check_prose.DENYLIST_PATH)
     path = tmp_path / "packet.html"
     path.write_text(packet, encoding="utf-8")
 
-    assert check_prose.scan([path], denylist) == []
-    assert check_prose.scan_text("packet.html", packet, denylist, packet=True) == []
+    assert check_prose.scan([path]) == []
+    assert check_prose.scan_text("packet.html", packet, packet=True) == []
 
 
 # ----------------------------------------------------------------------- cli
