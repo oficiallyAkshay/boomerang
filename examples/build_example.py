@@ -128,7 +128,7 @@ REMOTE_SRC_RE = re.compile(
 )
 
 COMPANY = "Northwind Labs, Inc."
-TRAVELER = "Riley Fennimore"
+TRAVELER = "Tamsin Verlaine"
 TRIP = "AUS to SEA onsite, June 11 to 16, 2026"
 
 # The folio the script writes. The nights are the nights the other receipts
@@ -200,7 +200,7 @@ SOURCES = [
         "doordash",
         VENDORS / "doordash" / "sample.html",
         "DoorDash <no-reply@doordash.com>",
-        "Final receipt for Riley from Northgate Market",
+        "Final receipt for Tamsin from Northgate Market",
         "Thu, 11 Jun 2026 20:02:00 -0700",
     ),
     (
@@ -241,7 +241,7 @@ SOURCES = [
     (
         "transit",
         None,
-        "Riley Fennimore <traveller@an-unlisted-inbox.example>",
+        "Tamsin Verlaine <traveller@an-unlisted-inbox.example>",
         "Photo of the day pass",
         "Fri, 12 Jun 2026 09:02:00 -0500",
     ),
