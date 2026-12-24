@@ -47,7 +47,7 @@ RIDS = {
     "lyft4": "fde1b554db824a1e",
 }
 
-DRIVERS = ["Teodoro", "Marisol", "Osric", "Linnea"]
+DRIVERS = ["Driver A", "Driver B", "Driver C", "Driver D"]
 
 
 # ---------------------------------------------------------------- tiny binary
