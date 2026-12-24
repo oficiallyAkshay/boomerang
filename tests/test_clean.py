@@ -1368,15 +1368,19 @@ def test_clean_html_prints_the_alt_text_of_a_failed_image(tmp_path: Path, no_net
     assert out == '<span class="img-alt">Lyft</span>'
 
 
+def dotted(*octets: int) -> str:
+    return ".".join(str(octet) for octet in octets)
+
+
 @pytest.mark.parametrize(
     "address",
     [
-        ".".join(["127", "0", "0", "1"]),
-        ".".join(["10", "0", "0", "4"]),
-        ".".join(["192", "168", "1", "9"]),
-        ".".join(["169", "254", "169", "254"]),
-        ".".join(["0", "0", "0", "0"]),
-        ".".join(["224", "0", "0", "1"]),
+        dotted(127, 0, 0, 1),
+        dotted(10, 0, 0, 4),
+        dotted(192, 168, 1, 9),
+        dotted(169, 254, 169, 254),
+        dotted(0, 0, 0, 0),
+        dotted(224, 0, 0, 1),
     ],
 )
 def test_fetch_images_refuses_a_host_inside_the_network(
