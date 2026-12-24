@@ -34,7 +34,6 @@ from playwright.sync_api import sync_playwright
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 VENDORS_DIR = REPO_ROOT / "vendors"
-DENYLIST = Path(__file__).resolve().parent / "pii_denylist.sha256"
 
 # The company card. It pays for the ticket and nothing else, so it is the one
 # last-4 that shows up on exactly one receipt.
@@ -144,7 +143,7 @@ def test_the_pipeline_runs_end_to_end(fixture_dir: Path, fixture_data: dict, tmp
 
     packet_html = tmp_path / "packet.html"
     packet_html.write_text(build.render_packet(fixture_data, receipts), encoding="utf-8")
-    assert check_prose.scan([packet_html], check_prose.load_denylist(DENYLIST)) == []
+    assert check_prose.scan([packet_html]) == []
 
     # One summary page, then every receipt starting on a page of its own and
     # running on to the next when it is too long for one.

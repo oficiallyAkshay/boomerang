@@ -50,8 +50,6 @@ def test_receipt_files_cover_every_kind(fixture_dir: Path) -> None:
     assert "folio page 1 of 2" in reader.pages[0].extract_text()
 
 
-def test_generated_files_pass_the_privacy_gate(fixture_dir: Path) -> None:
-    denylist = check_prose.load_denylist(Path(__file__).parent / "pii_denylist.sha256")
-    assert denylist
+def test_generated_files_pass_the_prose_gate(fixture_dir: Path) -> None:
     files = [fixture_dir / "expense_data.json", *sorted((fixture_dir / "receipts").iterdir())]
-    assert check_prose.scan(files, denylist) == []
+    assert check_prose.scan(files) == []

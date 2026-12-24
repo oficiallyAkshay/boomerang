@@ -109,9 +109,8 @@ CLI: attach_pdf.py packet.pdf DATA.json --receipts DIR --out final.pdf          
   # with no map beside the packet it takes each receipt to be one page and refuses a packet whose
   # count cannot be read that way; stamps the output /BoomerangSpliced and refuses one already stamped
 CLI: check_prose.py [--packet FILE]
-  # with no flag: scans every tracked text file, UTF-16 ones included, for the em dash and the
-  # hashed denylist (runs of up to 4 words), resolving the repo root and the denylist from its
-  # own path so it runs from anywhere, and exiting 1 when the denylist is missing or empty
+  # with no flag: scans every tracked text file, UTF-16 ones included, for the em dash,
+  # resolving the repo root from its own path so it runs from anywhere
   # --packet FILE scans only that file, and adds the banned word, data-rid= and href="#
 ```
 
