@@ -1790,7 +1790,7 @@ def test_detect_vendor_by_sender_domain(from_addr: str, expected: str, rules: di
 @pytest.mark.parametrize(
     ("subject", "expected"),
     [
-        ("Your ride with Teodoro", "lyft"),
+        ("Your ride with a driver", "lyft"),
         ("Your Cedar Street Noodle Bar order", "doordash"),
         ("eTicket Itinerary and Receipt", "united"),
         ("United Wi-Fi receipt", "united"),
@@ -1939,7 +1939,7 @@ def test_cli_falls_back_to_the_subject_then_to_generic(
 ) -> None:
     source = tmp_path / "in.html"
     shutil.copyfile(sample_path("lyft"), source)
-    write_meta(source, **{"from": "someone@example.org", "subject": "Your ride with Teodoro"})
+    write_meta(source, **{"from": "someone@example.org", "subject": "Your ride with a driver"})
     assert (
         clean.main([str(source), "--out", str(tmp_path / "a.html"), "--vendors", str(VENDORS_DIR)])
         == 0

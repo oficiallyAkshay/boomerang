@@ -57,7 +57,7 @@ SENDERS = {
     "airlines": ("Delta <receipts@delta.com>", "Your flight receipt", "airlines"),
     "doordash": (
         "DoorDash <no-reply@doordash.com>",
-        "Final receipt for Jordan from Cedar Row",
+        "Final receipt for a guest from Cedar Row",
         "doordash",
     ),
     "hotels": ("Hotels.com <confirmation@hotels.com>", "Your booking confirmation", "hotels"),
@@ -66,7 +66,7 @@ SENDERS = {
         "Your baggage receipt 4783120956 for Austin - Seattle on 15. June 2026",
         "lufthansa",
     ),
-    "lyft": ("Lyft <no-reply@lyftmail.com>", "Your ride with Teodoro on June 15", "lyft"),
+    "lyft": ("Lyft <no-reply@lyftmail.com>", "Your ride with a driver on June 15", "lyft"),
     "marriott": (
         "Marriott <reservations@res-marriott.com>",
         "Reservation Confirmation #51882037 for The Westin Balcones Park",

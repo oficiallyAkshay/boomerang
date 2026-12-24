@@ -278,9 +278,9 @@ def test_client_secret_comes_from_the_flag(tmp_path: Path):
     assert client_secret_path(tmp_path / "secret.json") == tmp_path / "secret.json"
 
 
-def test_client_secret_falls_back_to_the_environment(monkeypatch):
-    monkeypatch.setenv("BOOMERANG_GMAIL_CLIENT_SECRET", "/tmp/secret.json")
-    assert client_secret_path(None) == Path("/tmp/secret.json")
+def test_client_secret_falls_back_to_the_environment(monkeypatch, tmp_path: Path):
+    monkeypatch.setenv("BOOMERANG_GMAIL_CLIENT_SECRET", str(tmp_path / "secret.json"))
+    assert client_secret_path(None) == tmp_path / "secret.json"
 
 
 def test_client_secret_missing_says_what_to_do(monkeypatch):
