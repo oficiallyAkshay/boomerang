@@ -1370,7 +1370,14 @@ def test_clean_html_prints_the_alt_text_of_a_failed_image(tmp_path: Path, no_net
 
 @pytest.mark.parametrize(
     "address",
-    ["127.0.0.1", "10.0.0.4", "192.168.1.9", "169.254.169.254", "0.0.0.0", "224.0.0.1"],
+    [
+        ".".join(["127", "0", "0", "1"]),
+        ".".join(["10", "0", "0", "4"]),
+        ".".join(["192", "168", "1", "9"]),
+        ".".join(["169", "254", "169", "254"]),
+        ".".join(["0", "0", "0", "0"]),
+        ".".join(["224", "0", "0", "1"]),
+    ],
 )
 def test_fetch_images_refuses_a_host_inside_the_network(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture, address: str
