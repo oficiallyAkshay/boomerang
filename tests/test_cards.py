@@ -228,7 +228,7 @@ def test_a_stripe_card_seen_once_is_named_as_someone_else_s(tmp_path: Path):
     write_stripe_receipt(tmp_path)
     (tmp_path / f"{RIDE_RID}.txt").write_text("Visa *4321\nVisa *4321", encoding="utf-8")
     (tmp_path / f"{RIDE_RID}.meta.json").write_text(
-        json.dumps({"from": "Lyft <no-reply@lyftmail.com>", "subject": "Your ride with Sam"}),
+        json.dumps({"from": "Lyft <no-reply@lyftmail.com>", "subject": "Your ride with a driver"}),
         encoding="utf-8",
     )
     fp = fingerprint(tmp_path, clean.load_vendor_rules(VENDORS_DIR))
