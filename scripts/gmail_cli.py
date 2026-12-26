@@ -18,8 +18,8 @@ import base64
 import json
 import os
 import sys
-import threading
 from pathlib import Path
+from threading import local as thread_state
 
 SCOPES = ["https://www.googleapis.com/auth/gmail.readonly"]
 PAGE_SIZE = 500
@@ -163,7 +163,7 @@ class GmailSource:
         """Hold a Gmail service, real or already built, and the token path."""
         self._service = service
         self._token = token
-        self._local = threading.local()
+        self._local = thread_state()
 
     def service(self):
         """The given service, else one built per thread on its first use.

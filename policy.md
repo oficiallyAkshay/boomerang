@@ -1,7 +1,7 @@
 # Policy
 
 The ruleset boomerang applies when it builds a packet. Copy it, edit it, or
-override single lines in `policy.local.md`.
+override single lines in `policy.override.md`.
 
 The basis for every rule below is standard practice for accountable
 reimbursement, unless the line says otherwise. Where a rule rests on something
@@ -31,10 +31,10 @@ else, that basis is named in brackets at the end of it.
 
 ## Flight
 
-- Company paid: base fare out; only necessary charges on the user's card in (checked bag; seat if no free option) (necessary to attend) (default; override in policy.local.md)
+- Company paid: base fare out; only necessary charges on the user's card in (checked bag; seat if no free option) (necessary to attend) (default; override in policy.override.md)
 - User paid: original economy fare in (necessary to attend)
 - Change fees: in when the change served the interview, out when it served the user. Ambiguous cases asked (necessary to attend)
-- Upgrades, cabin changes, Economy Plus, priority boarding: out by default (personal benefit) (default; override in policy.local.md)
+- Upgrades, cabin changes, Economy Plus, priority boarding: out by default (personal benefit) (default; override in policy.override.md)
 
 ## Hotel
 
@@ -48,16 +48,16 @@ else, that basis is named in brackets at the end of it.
 - Always in: home to airport, airport to hotel, hotel to airport, airport to home (necessary to attend)
 - Always in: hotel to office and back on working days (necessary to attend)
 - Personal days never remove the four airport legs, even when the return is days later. Only rides in between are out (necessary to attend)
-- Ride tier, priority pickup, wait fees, airport surcharges in. Tips out (default; override in policy.local.md)
-- Scooters, transit, tolls, parking in (default; override in policy.local.md)
+- Ride tier, priority pickup, wait fees, airport surcharges in. Tips out (default; override in policy.override.md)
+- Scooters, transit, tolls, parking in (default; override in policy.override.md)
 - A ride must touch home, airport, hotel, or office; anything else is personal (the company did not cause the cost)
 
 ## Meals
 
 - In on travel days and working days, one per meal slot (necessary to attend)
 - Out when the company provided the meal (recruiter emails mentioning lunch, catering links) (the company did not cause the cost)
-- Duplicates within an hour: keep the first, flag the second (default; override in policy.local.md)
-- Alcohol and groceries flagged, not claimed (personal benefit) (default; override in policy.local.md)
+- Duplicates within an hour: keep the first, flag the second (default; override in policy.override.md)
+- Alcohol and groceries flagged, not claimed (personal benefit) (default; override in policy.override.md)
 
 ## Stipend
 
@@ -69,4 +69,4 @@ else, that basis is named in brackets at the end of it.
 
 ## Currency
 
-- Claim the card's posted home-currency amount; the receipt shows the local total. Note the conversion once per line (default; override in policy.local.md)
+- Claim the card's posted home-currency amount; the receipt shows the local total. Note the conversion once per line (default; override in policy.override.md)

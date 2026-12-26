@@ -9,7 +9,7 @@ coverage.xml
 htmlcov/
 .claude/worktrees/
 .claude/settings.local.json
-policy.local.md
+policy.override.md
 receipts/
 clean/
 !examples/receipts/
@@ -20,4 +20,4 @@ token.json
 client_secret*.json
 .DS_Store
 .image-cache/
-!references/policy.local.example.md
+!references/policy.override.example.md

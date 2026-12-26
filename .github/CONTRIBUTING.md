@@ -14,8 +14,8 @@ Boomerang encodes general reimbursement rules, not anyone's preferences.
 ## What we decline
 
 Real receipts. Real names. Anyone's personal or company policy. A rule that is
-one team's preference is not a "no", it is a `policy.local.md` line: copy
-`references/policy.local.example.md`, edit your copy, keep it on your machine.
+one team's preference is not a "no", it is a `policy.override.md` line: copy
+`references/policy.override.example.md`, edit your copy, keep it on your machine.
 It is gitignored, it is read after `policy.md`, and its lines win.
 
 ## Three hard rules
@@ -53,7 +53,7 @@ or Edge is already on the machine.
 | Setting | Where | Default |
 | --- | --- | --- |
 | The shared ruleset | [`policy.md`](../policy.md) | Ships with the skill, yours to edit |
-| Your own overrides | `policy.local.md`, ignored by git ([template](../references/policy.local.example.md)) | Tips out, ride extras in, alcohol flagged, upgrades out, seat fees in, 60 minute meal window, USD |
+| Your own overrides | `policy.override.md`, ignored by git ([template](../references/policy.override.example.md)) | Tips out, ride extras in, alcohol flagged, upgrades out, seat fees in, 60 minute meal window, USD |
 | Browser for the PDF | `BOOMERANG_BROWSER` | Chrome, then Edge, then Chromium, first one found |
 | Gmail fallback | `BOOMERANG_GMAIL_CLIENT_SECRET` | Off, the host's own email tool is used |
 
@@ -104,7 +104,7 @@ The layout.
 | `policy.md` | The shipped ruleset, one bullet per rule |
 | `scripts/` | Everything deterministic: fetch, clean, cards, build, render, splice, gate |
 | `vendors/<name>/` | One `rules.json` and one scrubbed sample |
-| `references/` | `interfaces.md`, `vendors.md`, `hosts.md`, `policy.local.example.md` |
+| `references/` | `interfaces.md`, `vendors.md`, `hosts.md`, `policy.override.example.md` |
 | `tests/` | pytest, the fixture maker |
 | `examples/` | The committed worked packet, built from the vendor samples |
 | `readmerlin.json` | The count-source command behind the README's vendor badge |
@@ -144,7 +144,7 @@ test tells you the number.
 basis in brackets from the closed set: `necessary to attend`, `personal
 benefit`, `cash-equivalent`, `the company did not cause the cost`, or none,
 meaning standard practice for accountable reimbursement. A preference also
-carries `(default; override in policy.local.md)`. Add a synthetic scenario that
+carries `(default; override in policy.override.md)`. Add a synthetic scenario that
 fails without the rule and passes with it.
 
 **The gates, run locally.**

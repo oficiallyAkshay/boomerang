@@ -164,7 +164,7 @@
       "id": "policy",
       "type": "cloud",
       "label": "Policy",
-      "sublabel": "policy.md + policy.local.md",
+      "sublabel": "policy.md + policy.override.md",
       "tag": "model",
       "pos": [
         990,
@@ -352,7 +352,7 @@
       "title": "The model supplies judgment",
       "items": [
         "Which trip the receipts belong to, and how wide to pad the window",
-        "How policy.md and policy.local.md apply to each receipt",
+        "How policy.md and policy.override.md apply to each receipt",
         "One candidate list, one question, before anything is built"
       ]
     },

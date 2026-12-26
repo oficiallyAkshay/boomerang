@@ -139,10 +139,10 @@ row did not settle in cash, and `--vendors` reads each vendor's own card line.
 
 ### 5. Apply the policy
 
-Read `policy.md`. Then read `policy.local.md` if it exists. The local file is
+Read `policy.md`. Then read `policy.override.md` if it exists. The local file is
 gitignored, so it is where a user keeps their own or their company's wording:
 where the two disagree it wins, and the candidate list marks that line as a
-local override. Copy `references/policy.local.example.md` to `policy.local.md`
+local override. Copy `references/policy.override.example.md` to `policy.override.md`
 at the skill root.
 
 Stage 5 runs three things at once. Cleaning every receipt, the step 4 card
