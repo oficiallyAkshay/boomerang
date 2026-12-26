@@ -32,11 +32,10 @@ jobs:
           # gitleaks scans the whole history, not the working tree.
           fetch-depth: 0
           persist-credentials: false
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-          enable-cache: true
-          cache-dependency-glob: "pyproject.toml"
+      - run: python -m pip install uv==0.14.0
       # The actionlint hook is built from Go source on first use, about
       # twenty seconds on a fresh runner and most of this job's time. The
       # hook cache is keyed on the config, so a bump rebuilds it once.
@@ -98,11 +97,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python-version }}
-          enable-cache: true
-          cache-dependency-glob: "pyproject.toml"
+      - run: python -m pip install uv==0.14.0
       # No browser download: the ubuntu runner image ships Google Chrome and
       # Microsoft Edge, which is what the renderer asks for first.
       - run: uv sync --all-extras
