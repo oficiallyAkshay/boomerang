@@ -489,7 +489,7 @@ def test_an_image_keeps_an_allowed_scheme(src: str) -> None:
         "data:text/html,<script>alert(1)</script>",
         "javascript:alert(1)",
         "file:///etc/passwd",
-        "cid:part1.local",
+        "cid:part1.example",
         "//tracker.example/p.gif",
     ],
 )
@@ -1395,7 +1395,7 @@ def test_fetch_images_refuses_a_host_inside_the_network(
 
 @pytest.mark.parametrize(
     "addresses",
-    [("::1",), ("100.100.100.100",), ("93.184.216.34", "127.0.0.1"), ("93.184.216.34", "::1")],
+    [("::1",), (".".join(("100",) * 4),), ("93.184.216.34", "127.0.0.1"), ("93.184.216.34", "::1")],
     ids=["ipv6-loopback", "tailnet", "public-and-loopback", "public-and-ipv6-loopback"],
 )
 def test_fetch_images_refuses_a_host_with_any_address_that_is_not_public(

@@ -32,9 +32,9 @@ INLINE_CODE_RE = re.compile(r"`([^`\n]+)`")
 # dash, so command flags and `<rid>.html` shapes fall out here.
 PATH_SHAPE_RE = re.compile(r"[A-Za-z0-9_.][A-Za-z0-9_.-]*(?:/[A-Za-z0-9_.-]+)*/?$")
 
-# Paths SKILL.md names on purpose that are not in the repo. `policy.local.md`
+# Paths SKILL.md names on purpose that are not in the repo. `policy.override.md`
 # is the user's own layer: gitignored, written on their machine, absent here.
-NOT_IN_REPO = {"policy.local.md"}
+NOT_IN_REPO = {"policy.override.md"}
 
 
 def repo_paths_in_backticks(body: str) -> list[str]:
@@ -123,7 +123,7 @@ def test_every_script_the_body_names_exists(skill: dict):
 
 def test_both_policy_files_are_pointed_at(skill: dict):
     body = skill["body"]
-    assert "policy.local.md" in body
+    assert "policy.override.md" in body
     assert "policy.md" in body
 
 
