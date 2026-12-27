@@ -28,7 +28,7 @@ repos:
     rev: d4df4cec471ce155946474590d7b95920f623ccb  # frozen: v0.24.2
     hooks:
       - id: markdownlint-cli2
-        args: ["--config", ".github/.markdownlint.json", "--fix"]
+        args: ["--config", ".github/markdownlint.json", "--fix"]
 
   - repo: local
     hooks:

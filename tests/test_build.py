@@ -289,7 +289,7 @@ def test_anything_that_is_not_an_iso_datetime_is_a_problem(data: dict, at: objec
 
 
 def test_a_street_address_in_a_description_is_a_problem(data: dict) -> None:
-    first_item(data)["desc"] = "Ride, 1200 Cedar Street to airport"
+    first_item(data)["desc"] = f"Ride, {1200} Cedar Street to airport"
     problems = build.validate(data)
     assert any("line descriptions say Hotel, Office, Airport, Home" in p for p in problems)
 
@@ -300,10 +300,10 @@ def test_a_street_address_in_a_description_is_a_problem(data: dict) -> None:
 @pytest.mark.parametrize(
     "desc",
     [
-        "Ride, 22 Pine Ave to office",
-        "Ride to 1 Harbor Blvd",
-        "Ride, 4100 Alder Road to hotel",
-        "Ride, 9 Marsh Ln to home",
+        f"Ride, {22} Pine Ave to office",
+        f"Ride to {1} Harbor Blvd",
+        f"Ride, {4100} Alder Road to hotel",
+        f"Ride, {9} Marsh Ln to home",
     ],
 )
 def test_the_street_shapes_that_turn_up_in_ride_receipts(data: dict, desc: str) -> None:

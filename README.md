@@ -28,7 +28,7 @@
 <p align="center"><img alt="Inbox and calendar feed receipts of every kind into one PDF packet with the receipts behind the summary" src="assets/readme/flow.svg" width="900"></p>
 
 <p align="center">
-  <b><a href="examples/packet.pdf">See the example packet (PDF)</a></b>
+  <b><a href="examples/packet.html">See the example packet</a></b>
 </p>
 
 You spent your own money on someone else's behalf. An onsite interview, a client trip, a contract gig. Now the receipts are scattered across your personal inbox. You already spent the time. Getting the money back should not cost you more of it.

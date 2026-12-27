@@ -686,8 +686,8 @@ def _read_block(css: str, start: int) -> tuple[str, int]:
 
 
 def cache_name(url: str) -> str:
-    """The cache file name for an image URL."""
-    return hashlib.sha256(url.encode("utf-8")).hexdigest()[:16]
+    """The cache file name for an image URL: a hash, with a picture extension."""
+    return hashlib.sha256(url.encode("utf-8")).hexdigest()[:16] + ".png"
 
 
 def _mime_for(url: str) -> str:

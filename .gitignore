@@ -21,3 +21,4 @@ client_secret*.json
 .DS_Store
 .image-cache/
 !references/policy.override.example.md
+examples/receipts/*.pdf
