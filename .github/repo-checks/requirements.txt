@@ -1,0 +1,5 @@
+# The two checkers of the workflow files that repo-checks.yml installs. Exact
+# pins so a run is repeatable; Dependabot raises them as a pull request.
+actionlint-py==1.7.12.25
+shellcheck-py==0.12.0.1
+zizmor==1.33.1

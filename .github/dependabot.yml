@@ -39,3 +39,36 @@ updates:
     groups:
       pre-commit:
         patterns: ["*"]
+
+  # The tools repo-checks.yml runs: zizmor and actionlint from PyPI, jscpd
+  # from npm, and the osv-scanner image. Each is pinned exactly, so a bump
+  # arrives as a pull request.
+  - package-ecosystem: "pip"
+    directory: "/.github/repo-checks"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    groups:
+      repo-check-tools:
+        patterns: ["*"]
+
+  - package-ecosystem: "npm"
+    directory: "/.github/repo-checks"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    groups:
+      repo-check-npm:
+        patterns: ["*"]
+
+  - package-ecosystem: "docker"
+    directory: "/.github/repo-checks"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    groups:
+      repo-check-image:
+        patterns: ["*"]

@@ -1,0 +1,100 @@
+# Every static check of the repository, in one job named repo-checks, so the
+# branch ruleset needs to know one name for them all. Each tool is one step
+# named exactly for the tool. Every step runs even when an earlier one failed,
+# and the job fails when a blocking step fails. The two steps marked
+# continue-on-error only warn.
+#
+# There is no path filter: a pull request that touches only a README still
+# gets every check.
+name: repo-checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: repo-checks-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  repo-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # A read-only token and no secret. Nothing here writes back.
+    permissions:
+      contents: read
+    env:
+      # The commit this change is compared with: the base of a pull request,
+      # or the commit before a push to main.
+      BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Spillproof screens the new commits and osv-scanner reads the base.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      # The exact pins live in requirements.txt, where Dependabot raises them.
+      - name: install workflow checkers
+        run: python -m pip install --requirement .github/repo-checks/requirements.txt
+
+      # Security of the workflow files. Blocks.
+      - name: zizmor
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: zizmor .
+
+      # Mistakes in the workflow files. Blocks.
+      - name: actionlint
+        if: ${{ !cancelled() }}
+        run: actionlint
+
+      # The public rules only: the action takes no private list. Blocks.
+      - name: spillproof
+        if: ${{ !cancelled() }}
+        uses: oficiallyAkshay/spillproof@0d75456e6d075f2447c77567db00dee024f2349d # v0.3.1
+
+      # Blocks only a known hole this change adds; one already on the base
+      # branch does not.
+      - name: osv-scanner
+        if: ${{ !cancelled() }}
+        run: bash .github/repo-checks/osv-scanner.sh
+
+      # A broken link between the repository's own files. Blocks.
+      - name: lychee
+        if: ${{ !cancelled() }}
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: >-
+            --offline --include-fragments --no-progress
+            --root-dir ${{ github.workspace }}
+            './**/*.md' './**/*.html'
+          output: lychee/offline.md
+
+      # Links to other sites. Warns only: a site that is down is not this
+      # change's fault.
+      - name: lychee-outside
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: >-
+            --no-progress --max-retries 2 --timeout 20
+            --scheme https --scheme http
+            --exclude-path .github/workflows
+            './**/*.md' './**/*.html'
+          output: lychee/outside.md
+
+      # Copied code, listed in the run summary. Warns only.
+      - name: jscpd
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: bash .github/repo-checks/jscpd.sh
