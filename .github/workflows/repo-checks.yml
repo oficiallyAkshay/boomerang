@@ -60,7 +60,7 @@ jobs:
       # The public rules only: the action takes no private list. Blocks.
       - name: spillproof
         if: ${{ !cancelled() }}
-        uses: oficiallyAkshay/spillproof@98e2fb8bd8e3d9b6d162c229ad7d426303b34d26 # v0.3.2
+        uses: oficiallyAkshay/spillproof@1ab9f1b807be23ccd468b08552b921350b8e707e # v0.3.3
 
       # Blocks only a known hole this change adds; one already on the base
       # branch does not.
