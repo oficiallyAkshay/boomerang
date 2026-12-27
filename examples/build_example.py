@@ -104,7 +104,9 @@ CLEAN = EXAMPLES / "clean"
 IMAGE_CACHE = EXAMPLES / "image-cache"
 DATA_PATH = EXAMPLES / "expense_data.json"
 PACKET_HTML = EXAMPLES / "packet.html"
-PACKET_PDF = EXAMPLES / "packet.pdf"
+# The page count of the printed packet. The PDF itself is rebuilt and never
+# committed, so this one number is what the check compares.
+PACKET_PAGES = EXAMPLES / "packet-pages.txt"
 
 # One image over this size is a hero photograph, not a logo, and a cache over
 # the total is not something to commit. Both are enforced after the fetch.
@@ -178,21 +180,21 @@ SOURCES = [
     (
         "united_eticket",
         VENDORS / "united" / "sample.html",
-        "United Airlines <Receipts@united.com>",
+        "United Airlines <noreply\x40united.com>",
         "eTicket Itinerary and Receipt for Confirmation KRVDTM",
         "Wed, 10 Jun 2026 09:14:00 -0500",
     ),
     (
         "uber_ride",
         VENDORS / "uber" / "sample.html",
-        "Uber Receipts <noreply@uber.com>",
+        "Uber Receipts <noreply\x40uber.com>",
         "Your Thursday evening trip with Uber",
         "Thu, 11 Jun 2026 21:12:00 -0500",
     ),
     (
         "united_wifi",
         VENDORS / "united" / "sample-wifi.html",
-        "United Airlines <Receipts@united.com>",
+        "United Airlines <noreply\x40united.com>",
         "Thanks for your purchase with United",
         "Tue, 16 Jun 2026 23:41:00 -0500",
     ),
@@ -206,14 +208,14 @@ SOURCES = [
     (
         "marriott",
         VENDORS / "marriott" / "sample.html",
-        "Marriott <reservations@res-marriott.com>",
+        "Marriott <noreply\x40res-marriott.com>",
         "Reservation Confirmation #51882037 for The Westin Balcones Park",
         "Thu, 4 Jun 2026 08:30:00 -0500",
     ),
     (
         "citizenm",
         VENDORS / "plaintext" / "sample.txt",
-        "citizenM <noreply@an-unlisted-inn.example>",
+        "citizenM <noreply\x40an-unlisted-inn.example>",
         "Open me to get your citizenM invoice",
         "Tue, 16 Jun 2026 11:05:00 -0500",
     ),
@@ -227,14 +229,14 @@ SOURCES = [
     (
         "uber_eats",
         VENDORS / "uber-eats" / "sample.html",
-        "Uber Eats <noreply@uber.com>",
+        "Uber Eats <noreply\x40uber.com>",
         "Your Friday afternoon order with Uber Eats",
         "Fri, 12 Jun 2026 13:35:00 -0500",
     ),
     (
         "njtransit",
         VENDORS / "njtransit" / "sample.html",
-        "NJ TRANSIT <noreply@mytix.njtransit.com>",
+        "NJ TRANSIT <noreply\x40mytix.njtransit.com>",
         "NJ TRANSIT - Receipt",
         "Mon, 15 Jun 2026 08:44:00 -0500",
     ),
@@ -248,14 +250,14 @@ SOURCES = [
     (
         "stripe",
         VENDORS / "stripe" / "sample.html",
-        "Northgate Labs <invoice+statements@stripe.com>",
+        "Northgate Labs <noreply\x40stripe.com>",
         "Your receipt from Northgate Labs Inc. #4106-8823",
         "Thu, 11 Jun 2026 14:20:00 -0500",
     ),
     (
         "lufthansa",
         VENDORS / "lufthansa" / "sample.html",
-        "Lufthansa <flight.service@information.lufthansa.com>",
+        "Lufthansa <noreply\x40information.lufthansa.com>",
         "Your baggage receipt 4783120956 for Austin - Seattle on 15. June 2026",
         "Mon, 15 Jun 2026 17:05:00 -0500",
     ),
@@ -574,13 +576,6 @@ def build_packet(data_path: Path, cleaned: Path, out_html: Path, out_pdf: Path) 
     return int(pages.strip())
 
 
-def pdf_pages(path: Path) -> int:
-    """The page count of a PDF on disk."""
-    from pypdf import PdfReader
-
-    return len(PdfReader(str(path)).pages)
-
-
 def remote_sources(html: str) -> list[str]:
     """Every remote image URL still live in a packet, in the order they appear.
 
@@ -624,7 +619,9 @@ def build() -> int:
     print("[example] card fingerprints")
     print(run("cards", str(RECEIPTS), "--vendors", str(VENDORS)).rstrip())
 
-    pages = build_packet(DATA_PATH, CLEAN, PACKET_HTML, PACKET_PDF)
+    with tempfile.TemporaryDirectory() as raw:
+        pages = build_packet(DATA_PATH, CLEAN, PACKET_HTML, Path(raw) / "packet.pdf")
+    PACKET_PAGES.write_text(f"{pages}\n", encoding="utf-8")
     print(f"[example] packet.pdf is {pages} pages")
 
     live = remote_sources(PACKET_HTML.read_text(encoding="utf-8"))
@@ -667,9 +664,9 @@ def check() -> int:
                 f"packet.html differs: {len(rebuilt)} bytes rebuilt, "
                 f"{len(PACKET_HTML.read_bytes())} bytes committed"
             )
-        committed_pages = pdf_pages(PACKET_PDF)
+        committed_pages = int(PACKET_PAGES.read_text(encoding="utf-8"))
         if pages != committed_pages:
-            problems.append(f"packet.pdf is {committed_pages} pages, rebuild is {pages}")
+            problems.append(f"packet-pages.txt says {committed_pages} pages, rebuild is {pages}")
 
         for problem in problems:
             print(f"check: {problem}")

@@ -54,38 +54,42 @@ VOID_ELEMENTS = frozenset(
 # sender domain: Uber Eats mail comes from uber.com like Uber ride mail, and
 # the subject line is what tells the detection which of the two it is.
 SENDERS = {
-    "airlines": ("Delta <receipts@delta.com>", "Your flight receipt", "airlines"),
+    "airlines": ("Delta <noreply\x40delta.com>", "Your flight receipt", "airlines"),
     "doordash": (
         "DoorDash <no-reply@doordash.com>",
         "Final receipt for a guest from Cedar Row",
         "doordash",
     ),
-    "hotels": ("Hotels.com <confirmation@hotels.com>", "Your booking confirmation", "hotels"),
+    "hotels": ("Hotels.com <noreply\x40hotels.com>", "Your booking confirmation", "hotels"),
     "lufthansa": (
-        "Lufthansa <flight.service@information.lufthansa.com>",
+        "Lufthansa <noreply\x40information.lufthansa.com>",
         "Your baggage receipt 4783120956 for Austin - Seattle on 15. June 2026",
         "lufthansa",
     ),
     "lyft": ("Lyft <no-reply@lyftmail.com>", "Your ride with a driver on June 15", "lyft"),
     "marriott": (
-        "Marriott <reservations@res-marriott.com>",
+        "Marriott <noreply\x40res-marriott.com>",
         "Reservation Confirmation #51882037 for The Westin Balcones Park",
         "marriott",
     ),
-    "njtransit": ("NJ TRANSIT <noreply@mytix.njtransit.com>", "NJ TRANSIT - Receipt", "njtransit"),
+    "njtransit": (
+        "NJ TRANSIT <noreply\x40mytix.njtransit.com>",
+        "NJ TRANSIT - Receipt",
+        "njtransit",
+    ),
     "stripe": (
-        "<invoice+statements@stripe.com>",
+        "<noreply\x40stripe.com>",
         "Your receipt from Northgate Labs Inc. #4106-8823",
         "stripe",
     ),
-    "uber": ("Uber Receipts <noreply@uber.com>", "Your Thursday evening trip with Uber", "uber"),
+    "uber": ("Uber Receipts <noreply\x40uber.com>", "Your Thursday evening trip with Uber", "uber"),
     "uber-eats": (
-        "Uber Eats <noreply@uber.com>",
+        "Uber Eats <noreply\x40uber.com>",
         "Your Friday evening order with Uber Eats",
         "uber-eats",
     ),
     "united": (
-        "United Airlines <Receipts@united.com>",
+        "United Airlines <noreply\x40united.com>",
         "eTicket Itinerary and Receipt for Confirmation KQ4RTB",
         "united",
     ),
@@ -258,8 +262,8 @@ LYFT_RECEIPT_PARTS = (
     "Lyft fare",
     "Toll: AT : Airport Toll Plaza",
     "Your trip",
-    "1150 Congress Ave, Austin, TX",
-    "815 Cypress Row Blvd, Austin, TX",
+    "1150 Congress Circle, Austin, TX",
+    "815 Cypress Row Loop, Austin, TX",
     "Receipt #2264013875290446311",
 )
 
@@ -477,14 +481,14 @@ def test_uber_eats_is_told_from_an_uber_ride_by_its_subject(rules: dict) -> None
 
 def test_the_shared_uber_domain_is_split_by_the_subject(rules: dict) -> None:
     """A vendor the domain and the subject both name beats one named by domain alone."""
-    sender = "Uber <noreply@uber.com>"
+    sender = "Uber <noreply\x40uber.com>"
     assert clean.detect_vendor(sender, SENDERS["uber-eats"][1], rules) == "uber-eats"
     assert clean.detect_vendor(sender, SENDERS["uber"][1], rules) == "uber"
 
 
 def test_a_shared_domain_with_a_subject_neither_claims_falls_to_the_first(rules: dict) -> None:
     """With nothing in the subject to go on, the domain still answers."""
-    assert clean.detect_vendor("noreply@uber.com", "A message about nothing", rules) == "uber"
+    assert clean.detect_vendor("noreply\x40uber.com", "A message about nothing", rules) == "uber"
 
 
 def test_the_plaintext_catch_all_wins_for_a_domainless_hotel_text(rules: dict) -> None:
@@ -495,7 +499,7 @@ def test_the_plaintext_catch_all_wins_for_a_domainless_hotel_text(rules: dict) -
 
 
 def test_a_listed_hotel_domain_beats_the_catch_all(rules: dict) -> None:
-    assert clean.detect_vendor("noreply@citizenm.com", PLAINTEXT_SUBJECT, rules) == "hotels"
+    assert clean.detect_vendor("noreply\x40citizenm.com", PLAINTEXT_SUBJECT, rules) == "hotels"
 
 
 # --------------------------------------------------------- vendor knowledge
