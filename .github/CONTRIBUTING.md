@@ -162,12 +162,13 @@ it cannot authenticate until the repository is public.
 
 | Check | Runs on | Blocks merge |
 | --- | --- | --- |
-| pre-commit hooks, gitleaks skipped | `checks` | yes |
+| pre-commit hooks, gitleaks, actionlint and zizmor skipped | `checks` | yes |
 | packet prose and privacy gate | `checks` | yes |
-| leak guard over the new commits, general rules only | `checks` | yes |
 | secrets scan over the whole history | `checks` | yes |
 | verify actions are pinned | `checks` | yes |
 | dependency audit | `checks` | yes |
+| zizmor, actionlint, spillproof, osv-scanner, lychee | `repo-checks`, one step each | yes |
+| lychee-outside, jscpd | `repo-checks` | no |
 | pytest with coverage | `test`, on 3.11 and 3.13 | yes |
 | example check | `test`, on 3.11 and 3.13 | yes |
 | coverage upload | `test`, on 3.13 only | no |
@@ -177,6 +178,17 @@ A pull request run takes about a minute and a half end to end: `checks` around
 50 seconds, the two test legs about a minute each beside it, the gate in
 seconds.
 
+**What `repo-checks` does.** `repo-checks.yml` is one job with no path filter,
+so every pull request gets every check, and each step runs even when an
+earlier one failed. `zizmor` and `actionlint` read the workflow files.
+`spillproof` screens the new commits by the public rules only. `osv-scanner`
+fails only for a known hole this change adds; a hole already on `main` does
+not block. `lychee` fails on a broken link between the repository's own files,
+and `lychee-outside` only warns about links to other sites. `jscpd` lists
+copied code in the run summary, the copies in changed files first, and never
+fails. The tools are pinned in `.github/repo-checks/`, where Dependabot raises
+them.
+
 **What else runs, off the gate.** None of these block a merge; a finding is
 triaged, not a ruleset failure.
 
@@ -185,7 +197,6 @@ triaged, not a ruleset failure.
 | `readme-check.yml` | Holds the README, `AGENTS.md` and `.github/CONTRIBUTING.md` to shape and honesty | Every push to main, every pull request, weekly |
 | `codeql.yml` | Scans the Python source and the workflow files for known vulnerability patterns | Every push to main, every pull request, weekly |
 | `scorecard.yml` | Rates the repository's own supply-chain hygiene and publishes the score | Every push to main, weekly |
-| `dependency-review.yml` | Scans a pull request's manifest changes for a known-vulnerable package | Every pull request |
 | `audit.yml` | The dependency audit split out of the pull request path, so an advisory published later still gets caught | Weekly, and any pull request touching `pyproject.toml` |
 | `clonometer.yml` | Reads the daily clone and view counts the badges read from | Daily, on a schedule |
 | `dependabot-auto-merge.yml` | Arms auto-merge on a Dependabot pull request; the `ci` gate still has to pass before it actually merges | Every Dependabot pull request |

@@ -1,0 +1,8 @@
+{
+  "name": "boomerang-repo-checks",
+  "private": true,
+  "description": "The copy-paste detector that repo-checks.yml runs. Pinned here so Dependabot can raise it.",
+  "devDependencies": {
+    "jscpd": "5.4.4"
+  }
+}

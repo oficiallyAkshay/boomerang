@@ -16,9 +16,10 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # One runner for everything that reads the tree without running the test
-  # suite: hooks, the packet gate, secrets, and pin verification. The dependency
-  # audit runs in audit.yml, weekly and on every pyproject.toml change.
+  # One runner for the checks that read the tree without running the test
+  # suite: hooks, the packet gate, secrets, and pin verification. The workflow
+  # linters, the leak guard, the dependency and link checks run in
+  # repo-checks.yml. The dependency audit runs in audit.yml, weekly and on every pyproject.toml change.
   checks:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -46,23 +47,18 @@ jobs:
       - run: uv sync --all-extras
 
       # The same hooks contributors run locally, so CI and the pre-commit
-      # config cannot drift: ruff, actionlint, zizmor, markdownlint, the
-      # prose gate. gitleaks is skipped here because the step below scans
-      # the whole history rather than the working tree.
+      # config cannot drift: ruff, markdownlint, the prose gate. gitleaks is
+      # skipped here because the step below scans the whole history rather
+      # than the working tree. actionlint and zizmor are skipped because the
+      # repo-checks workflow runs them, so no tool runs twice on a pull
+      # request.
       - name: pre-commit hooks
-        run: SKIP=gitleaks uv run pre-commit run --all-files --show-diff-on-failure
+        run: SKIP=gitleaks,actionlint,zizmor uv run pre-commit run --all-files --show-diff-on-failure
 
       # The packet gate is not a pre-commit hook: it needs a built packet to
       # read, so it is named here rather than inherited from the hook config.
       - name: packet prose and privacy gate
         run: uv run python scripts/check_prose.py --packet examples/packet.html
-
-      # Spillproof screens the commits this run adds, by the general rules
-      # only: no private list, no hash and no secret. It needs the full
-      # history the checkout above fetched. It is one step here, so the run
-      # has no extra job.
-      - name: leak guard
-        uses: oficiallyAkshay/spillproof@0d75456e6d075f2447c77567db00dee024f2349d # v0.3.1
 
       - name: secrets scan
         uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
