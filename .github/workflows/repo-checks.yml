@@ -84,10 +84,13 @@ jobs:
       - name: lychee-outside
         if: ${{ !cancelled() }}
         continue-on-error: true
+        # It took 4 of the 4.5 minutes of a run, waiting on slow hosts. A
+        # step that only warns gets one minute and no more.
+        timeout-minutes: 1
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
           args: >-
-            --no-progress --max-retries 2 --timeout 20
+            --no-progress --max-retries 1 --timeout 10
             --scheme https --scheme http
             --exclude-path .github/workflows
             './**/*.md' './**/*.html'
