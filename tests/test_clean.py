@@ -1781,10 +1781,10 @@ def test_the_closed_sets_do_not_overlap_with_each_other() -> None:
     [
         ("no-reply@lyftmail.com", "lyft"),
         ("Lyft <no-reply@LYFTMAIL.COM>", "lyft"),
-        ("noreply\x40mail.lyft.com", "lyft"),
+        ("noreply@mail.lyft.com", "lyft"),
         ("no-reply@doordash.com", "doordash"),
-        ("noreply\x40united.com", "united"),
-        ("noreply\x40uber.com", "uber"),
+        ("noreply@united.com", "united"),
+        ("noreply@uber.com", "uber"),
     ],
 )
 def test_detect_vendor_by_sender_domain(from_addr: str, expected: str, rules: dict) -> None:
@@ -1811,7 +1811,7 @@ def test_detect_vendor_by_subject(subject: str, expected: str, rules: dict) -> N
     ("from_addr", "subject"),
     [
         ("someone@example.org", "Weekly update"),
-        ("noreply\x40notlyft.com", "Weekly update"),
+        ("noreply@notlyft.com", "Weekly update"),
         ("", ""),
         ("not-an-address", "Weekly update"),
         (None, None),
@@ -1825,9 +1825,9 @@ def test_detect_vendor_returns_none(from_addr: str, subject: str, rules: dict) -
     ("from_addr", "expected"),
     [
         ("Lyft <no-reply@lyft.com> (via relay)", "lyft"),
-        ("noreply\x40uber.com, noreply\x40x.com", "uber"),
+        ("noreply@uber.com, noreply@x.com", "uber"),
         ('"Noodle Bar, Cedar Street" <no-reply@doordash.com>', "doordash"),
-        ("<noreply\x40united.com>", "united"),
+        ("<noreply@united.com>", "united"),
     ],
 )
 def test_a_wrapped_or_doubled_from_header_still_names_the_sender(
@@ -1849,13 +1849,13 @@ def test_a_catch_all_never_beats_a_vendor_with_a_domain(rules: dict) -> None:
 
 def test_the_sender_domain_wins_over_the_subject(rules: dict) -> None:
     assert (
-        clean.detect_vendor("noreply\x40uber.com", "eTicket Itinerary and Receipt", rules) == "uber"
+        clean.detect_vendor("noreply@uber.com", "eTicket Itinerary and Receipt", rules) == "uber"
     )
 
 
 def test_sender_domains_may_be_written_with_an_at_sign(rules: dict) -> None:
     loose = {"loose": dict(rules["lyft"], name="loose", sender_domains=["@lyft.com", " "])}
-    assert clean.detect_vendor("noreply\x40lyft.com", "", loose) == "loose"
+    assert clean.detect_vendor("noreply@lyft.com", "", loose) == "loose"
 
 
 # --------------------------------------------------------------- vendor samples
@@ -2150,7 +2150,7 @@ def test_the_listing_is_in_filename_order_with_the_vendor_of_each_file(
     source.mkdir()
     for name, sender in (
         ("b.html", "Lyft <no-reply@lyftmail.com>"),
-        ("a.html", "Uber <noreply\x40uber.com>"),
+        ("a.html", "Uber <noreply@uber.com>"),
         ("c.html", "Nobody <billing@an-unlisted-vendor.example>"),
     ):
         (source / name).write_text("<p>Fare $12.50</p>", encoding="utf-8")

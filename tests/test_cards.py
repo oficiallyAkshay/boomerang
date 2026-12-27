@@ -202,7 +202,7 @@ def write_stripe_receipt(receipts: Path, rid: str = STRIPE_RID) -> None:
     (receipts / f"{rid}.meta.json").write_text(
         json.dumps(
             {
-                "from": "Stripe <noreply\x40stripe.com>",
+                "from": "Stripe <noreply@stripe.com>",
                 "subject": "Your receipt from Northgate Labs Inc. #4106-8823",
                 "date": "Thu, 11 Jun 2026 09:02:00 -0500",
             }
