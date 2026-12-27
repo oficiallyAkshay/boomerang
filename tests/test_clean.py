@@ -1848,9 +1848,7 @@ def test_a_catch_all_never_beats_a_vendor_with_a_domain(rules: dict) -> None:
 
 
 def test_the_sender_domain_wins_over_the_subject(rules: dict) -> None:
-    assert (
-        clean.detect_vendor("noreply@uber.com", "eTicket Itinerary and Receipt", rules) == "uber"
-    )
+    assert clean.detect_vendor("noreply@uber.com", "eTicket Itinerary and Receipt", rules) == "uber"
 
 
 def test_sender_domains_may_be_written_with_an_at_sign(rules: dict) -> None:
